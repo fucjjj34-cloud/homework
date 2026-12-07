@@ -2080,7 +2080,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   }
 
   /* ---------- экспорт в календарь (.ics) ---------- */
-  function icsEsc(t){return String(t==null?'':t).replace(/\/g,'\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\,').replace(/;/g,'\;')}
+  function icsEsc(t){return String(t==null?'':t).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
   function icsFold(line){var out=[];while(line.length>60){out.push(line.slice(0,60));line=' '+line.slice(60)}out.push(line);return out.join('\r\n')}
   function icsLocal(date,time){var p=date.split('-'),t=(time||'09:00').split(':');return p[0]+p[1]+p[2]+'T'+pad(+t[0]||0)+pad(+t[1]||0)+'00'}
   function icsEndLocal(l){
