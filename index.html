@@ -361,10 +361,10 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     </div>
     <form class="stack" id="authForm">
       <label id="authNameWrap" hidden>Как вас подписывать (необязательно)
-        <input type="text" id="authFullName" autocomplete="name" placeholder="Например, Карина Ч.">
+        <input type="text" id="authFullName" autocomplete="name" placeholder="Например, user 123">
       </label>
       <label>Логин
-        <input type="text" id="authLoginInput" autocomplete="username" placeholder="Например, karina_2006" pattern="[A-Za-z0-9_.-]{3,32}" title="Латиница, цифры, точки, дефис или подчёркивание (3–32 символа)" required>
+        <input type="text" id="authLoginInput" autocomplete="username" placeholder="Например, user_123" pattern="[A-Za-z0-9_.-]{3,32}" title="Латиница, цифры, точки, дефис или подчёркивание (3–32 символа)" required>
       </label>
       <label>Пароль
         <input type="password" id="authPassInput" autocomplete="current-password" placeholder="Минимум 4 символа" minlength="4" required>
