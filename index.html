@@ -646,11 +646,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var lines=[
       (kindOf(l)!=='lesson'?KIND[kindOf(l)]+': ':'')+sName(l),
       'Дата: '+longDay(l.date)+(l.start?', '+l.start+(l.end?'–'+l.end:''):'')+(l.room?' (ауд. '+l.room+')':''),
-      l.hwText?'Задание:
-'+l.hwText:'Задание пока не указано'
+      l.hwText?'Задание:\n'+l.hwText:'Задание пока не указано'
     ];
-    var text=lines.join('
-');
+    var text=lines.join('\n');
     try{
       await navigator.clipboard.writeText(text);
       banner('Скопировано! Можно вставлять в чат группы.');
@@ -1076,4 +1074,5 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   })();
 })();
 </script>
+
 
