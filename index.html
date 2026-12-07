@@ -48,7 +48,7 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .full{grid-column:1/-1}
 label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muted);font-weight:500;min-width:0}
-input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],input[type=password],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
+input[type=text],input[type=search],input[type=date],input[type=datetime-local],input[type=time],input[type=number],input[type=password],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
 textarea{min-height:84px;resize:vertical}
 input[type=file]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px dashed var(--line);border-radius:9px;padding:10px;width:100%;min-width:0}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--accent)}
@@ -59,6 +59,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .primary:disabled{opacity:.55;cursor:default}
 .small{padding:7px 12px;font-size:.85rem}
 .ghost{background:transparent;color:var(--muted);border-color:var(--line);padding:6px 11px;font-size:.82rem;font-weight:500}
+.ghost.active-mode{background:var(--tint);color:var(--accent);border-color:var(--accent);font-weight:600}
 .ghost.warn{color:var(--danger);border-color:var(--danger)}
 .ghost.done-on{background:var(--ok-tint);color:var(--ok);border-color:var(--ok);font-weight:600}
 .ghost.skip-on{background:var(--skip-tint);color:var(--skip);border-color:var(--skip);font-weight:600}
@@ -96,6 +97,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .badge-skip{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--skip-tint);color:var(--skip);vertical-align:middle}
 .badge-hw{display:inline-block;font-size:.68rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--tint);color:var(--accent);vertical-align:middle}
 .badge-pin{display:inline-block;font-size:.68rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:6px;background:var(--tint);color:var(--accent);vertical-align:middle}
+.badge-due{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--skip-tint);color:var(--skip);vertical-align:middle}
+.badge-due.overdue{background:var(--ex-tint);color:var(--ex)}
+.badge-personal{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--tint);color:var(--accent);vertical-align:middle}
 .tag-pill{display:inline-block;font-size:.7rem;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--surface);border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
 .tag-pill.urgent{background:var(--ex-tint);border-color:transparent;color:var(--ex)}
 .tag-pill.schedule{background:var(--tint);border-color:transparent;color:var(--accent)}
@@ -118,6 +122,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .empty{text-align:center;color:var(--muted);padding:20px 10px}
 .empty b{display:block;color:var(--ink);font-family:var(--font-display);font-weight:500;margin-bottom:6px;font-size:.95rem}
 .recent{display:flex;gap:10px;width:100%;text-align:left;font:inherit;font-weight:400;color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}
+.recent:first-child{border-top:0;padding-top:0}
 .recent .tag{flex:none;width:6px;border-radius:3px;background:var(--sc)}
 .cell.hasx:not([aria-pressed=true]){background:var(--ex-tint)}
 .cell.hasx.cr:not([aria-pressed=true]){background:var(--cr-tint)}
@@ -131,7 +136,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .kind{display:inline-block;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:middle;line-height:1.4}
 .kind.ex{background:var(--ex);color:var(--accent-ink)}
 .kind.cr{background:var(--cr);color:var(--accent-ink)}
-.filterbar{display:flex;gap:8px;flex-wrap:wrap}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .filterbar input{flex:2;min-width:180px}
 .filterbar select{flex:1;min-width:150px}
 .cal-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);padding-top:4px;border-top:1px solid var(--line)}
@@ -151,6 +156,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .authbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .auth-info{display:flex;gap:10px;align-items:center;min-width:0}
 .auth-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.theme-group{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px}
+.theme-group button{border:0;background:transparent;color:var(--muted);padding:4px 9px;font-size:.78rem;font-weight:600;border-radius:6px}
+.theme-group button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:.9rem;flex:none}
 .modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(10,16,24,.72);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
@@ -180,6 +188,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       </div>
     </div>
     <div class="auth-btns">
+      <div class="theme-group" role="group" aria-label="Тема оформления">
+        <button type="button" id="themeAuto" data-theme-mode="auto" aria-pressed="false">Авто</button>
+        <button type="button" id="themeLight" data-theme-mode="light" aria-pressed="false">Светлая</button>
+        <button type="button" id="themeDark" data-theme-mode="dark" aria-pressed="false">Тёмная</button>
+      </div>
       <button type="button" class="primary small" id="openAuthBtn">Войти / Регистрация</button>
       <button type="button" class="ghost" id="logoutBtn" hidden>Выйти</button>
     </div>
@@ -222,6 +235,10 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         <input type="search" id="calSearch" placeholder="Поиск по ДЗ, предмету или аудитории…">
         <select id="calSubFilter"><option value="">Все предметы</option></select>
       </div>
+      <div class="head">
+        <label class="check"><input type="checkbox" id="onlyUndoneHw"> Только несделанные ДЗ</label>
+        <span class="meta" id="hwFilterHint"></span>
+      </div>
       <div class="stack" id="searchResults" hidden></div>
     </section>
 
@@ -240,6 +257,24 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         <span><i style="background:var(--cr);border-radius:2px"></i> зачёт</span>
         <span><i style="background:var(--ex);border-radius:2px"></i> экзамен</span>
       </div>
+    </section>
+
+    <section class="card" id="deadlineCard">
+      <div class="head">
+        <h2>Ближайшие дедлайны</h2>
+        <button type="button" class="primary small" id="addPersonalTaskBtn">+ Личное задание</button>
+      </div>
+      <form class="formgrid" id="personalTaskForm" hidden>
+        <label class="full">Название / задача<input type="text" id="ptTitle" placeholder="Например: Доделать презентацию или сдать долг по курсу" required></label>
+        <label>Срок сдачи (дедлайн)<input type="datetime-local" id="ptDeadline" required></label>
+        <label>Предмет (необязательно)<select id="ptSubject"></select></label>
+        <p class="hint full">Личные задания синхронизируются с вашим аккаунтом и видны только вам на любом устройстве при входе в аккаунт.</p>
+        <div class="full head">
+          <button type="submit" class="primary small" id="ptSend">Сохранить личное задание</button>
+          <span class="status" id="ptStatus" role="status"></span>
+        </div>
+      </form>
+      <div class="stack" id="deadlineList"></div>
     </section>
 
     <section class="card" id="examCard" hidden>
@@ -311,9 +346,10 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     <section class="card">
       <div class="head"><h2 id="hwTitle">Задание от преподавателя</h2><button type="button" class="ghost" id="hwEdit">Добавить / изменить</button></div>
       <div id="hwView"></div>
-      <form class="stack" id="hwForm" hidden>
-        <label>Что задали<textarea id="hwText" placeholder="Например: §4, задачи 1–6, к четвергу"></textarea></label>
-        <div class="head">
+      <form class="formgrid" id="hwForm" hidden>
+        <label class="full">Что задали<textarea id="hwText" placeholder="Например: §4, задачи 1–6, к четвергу"></textarea></label>
+        <label class="full">Срок сдачи (дедлайн, необязательно)<input type="datetime-local" id="hwDeadline"></label>
+        <div class="full head">
           <span style="display:flex;gap:8px"><button class="primary small" type="submit" id="hwSave">Сохранить</button><button type="button" class="ghost" id="hwCancel">Отмена</button></span>
           <span class="status" id="hwStatus" role="status"></span>
         </div>
@@ -366,6 +402,14 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 
     <section class="stack" id="subDetail" hidden>
       <section class="card striped" id="subHead"></section>
+      <form class="card formgrid" id="editSubForm" hidden>
+        <label>Название предмета<input type="text" id="editSubName" required></label>
+        <label>Преподаватель<input type="text" id="editSubTeacher" placeholder="Необязательно"></label>
+        <div class="full head">
+          <span style="display:flex;gap:8px"><button type="submit" class="primary small" id="editSubSave">Сохранить</button><button type="button" class="ghost" id="editSubCancel">Отмена</button></span>
+          <span class="status" id="editSubStatus" role="status"></span>
+        </div>
+      </form>
       <div class="head"><h2>Лекции</h2><button type="button" class="primary small" id="addLecBtn">+ Лекция</button></div>
       <form class="card formgrid" id="lecForm" hidden>
         <label class="full">Тема<input type="text" id="lecTitle" placeholder="Лекция 5. Пределы" required></label>
@@ -437,11 +481,28 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id)};
-  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',subQuery:'',showArchived:false};
+  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],personalTasks:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',onlyUndone:false,subQuery:'',showArchived:false,theme:'auto'};
   var db=null, assets=null, busy={};
 
   function el(tag,cls,text){var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n;}
   function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
+
+  function applyTheme(mode){
+    var m=(mode==='light'||mode==='dark')?mode:'auto';
+    state.theme=m;
+    store('hw-theme',m);
+    if(m==='auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme',m);
+    ['themeAuto','themeLight','themeDark'].forEach(function(id){
+      var b=$(id);
+      if(b) b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-mode')===m));
+    });
+  }
+  ['themeAuto','themeLight','themeDark'].forEach(function(id){
+    var b=$(id);
+    if(b) b.addEventListener('click',function(){applyTheme(b.getAttribute('data-theme-mode'))});
+  });
+  applyTheme(store('hw-theme')||'auto');
 
   function loadLocalNotices(){
     try{
@@ -451,6 +512,55 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   }
   function saveLocalNotices(list){
     store('hw-local-notices',JSON.stringify(list||[]));
+  }
+
+  function personalCacheKey(acc){
+    var key=(acc&&(acc.login||acc._id||acc.id))||'guest';
+    return 'hw-personal-tasks:'+String(key).toLowerCase();
+  }
+  function normalizePersonalTasks(raw){
+    if(!Array.isArray(raw)) return [];
+    return raw.filter(function(t){return t&&t.title&&t.deadline}).map(function(t,idx){
+      return {
+        id:String(t.id||('pt_'+idx+'_'+(t.createdAt||Date.now()))),
+        title:String(t.title),
+        deadline:String(t.deadline),
+        subjectId:t.subjectId?String(t.subjectId):'',
+        done:!!t.done,
+        createdAt:Number(t.createdAt)||Date.now()
+      };
+    });
+  }
+  function loadPersonalTasksFor(acc){
+    if(acc&&Array.isArray(acc.personalTasks)){
+      var fromAcc=normalizePersonalTasks(acc.personalTasks);
+      store(personalCacheKey(acc),JSON.stringify(fromAcc));
+      return fromAcc;
+    }
+    try{
+      return normalizePersonalTasks(JSON.parse(store(personalCacheKey(acc))||'[]'));
+    }catch(e){return [];}
+  }
+  async function savePersonalTasks(tasks){
+    var clean=normalizePersonalTasks(tasks);
+    state.personalTasks=clean;
+    if(currentAccount){
+      currentAccount.personalTasks=clean;
+      store('hw-account',JSON.stringify(currentAccount));
+    }
+    store(personalCacheKey(currentAccount),JSON.stringify(clean));
+    renderDeadlines();
+    renderCal();
+    renderDay();
+    renderCalSearch();
+    if(currentAccount&¤tAccount._id&&sb){
+      try{
+        var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{personalTasks:clean}});
+        if(r.error) throw r.error;
+      }catch(e){
+        banner('Личное задание сохранено локально, но не ушло в аккаунт: '+((e&&e.message)||''));
+      }
+    }
   }
 
   function loadDone(){try{state.doneMap=JSON.parse(store('hw-done-map')||'{}')||{};}catch(e){state.doneMap={};}}
@@ -472,7 +582,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.doneMap=nextMap;
     store('hw-done-map',JSON.stringify(nextMap));
-    if(persistAccount&&currentAccount){
+    if(persistAccount&¤tAccount){
       currentAccount.doneIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -484,7 +594,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setDoneIdsLocal(list,true);
     renderAll();
-    if(currentAccount&&currentAccount._id&&sb){
+    if(currentAccount&¤tAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{doneIds:list}});
         if(r.error) throw r.error;
@@ -513,7 +623,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.skipMap=nextMap;
     store('hw-skip-map',JSON.stringify(nextMap));
-    if(persistAccount&&currentAccount){
+    if(persistAccount&¤tAccount){
       currentAccount.skipIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -525,7 +635,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setSkipIdsLocal(list,true);
     renderAll();
-    if(currentAccount&&currentAccount._id&&sb){
+    if(currentAccount&¤tAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{skipIds:list}});
         if(r.error) throw r.error;
@@ -559,6 +669,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   loadDone();
   loadSkip();
   state.announcements=loadLocalNotices();
+  state.personalTasks=loadPersonalTasksFor(null);
 
   function pad(n){return n<10?'0'+n:''+n}
   function bindTime24(id){
@@ -584,6 +695,19 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function longDay(s){return cap(parseYmd(s).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}))}
   function shortDay(s){return parseYmd(s).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
   function fmtStamp(t){var d=new Date(t);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',hour12:false})}
+  function fmtDeadline(iso){
+    var d=new Date(iso);
+    if(isNaN(d.getTime())) return iso;
+    var hasTime=/T\d{2}:\d{2}/.test(iso)&&!iso.endsWith('T00:00');
+    var datePart=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+    if(!hasTime) return datePart;
+    return datePart+', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',hour12:false});
+  }
+  function deadlineDayYmd(iso){
+    var d=new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return ymd(d);
+  }
   function fmtSize(b){if(b<1024)return b+' Б';if(b<1048576)return Math.round(b/1024)+' КБ';return (b/1048576).toFixed(1).replace('.',',')+' МБ'}
   function setSt(id,t,err){var s=$(id);s.textContent=t||'';s.className='status'+(err?' err':'')}
   var bannerT=null;
@@ -626,6 +750,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       if(Array.isArray(currentAccount.skipIds)){
         setSkipIdsLocal(currentAccount.skipIds,false);
       }
+      state.personalTasks=loadPersonalTasksFor(currentAccount);
       store('hw-author',displayName);
       store('hw-account',JSON.stringify(currentAccount));
       $('authName').textContent=displayName;
@@ -636,6 +761,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var savedName=store('hw-author')||'';
       $('me').value=savedName;
       state.me=deviceId();
+      state.personalTasks=loadPersonalTasksFor(null);
       guestEl.hidden=false;userEl.hidden=true;logoutEl.hidden=true;openEl.textContent='Войти / Регистрация';
     }
     renderAll();
@@ -717,7 +843,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         var displayName=fullName||login;
         var initialDone=getDoneIds();
         var initialSkip=getSkipIds();
-        var userDoc={login:login,name:displayName,passHash:ph,doneIds:initialDone,skipIds:initialSkip,createdAt:Date.now()};
+        var initialPersonal=loadPersonalTasksFor({login:login});
+        var userDoc={login:login,name:displayName,passHash:ph,doneIds:initialDone,skipIds:initialSkip,personalTasks:initialPersonal,createdAt:Date.now()};
         var uid='u_'+login.toLowerCase();
         if(sb){
           var ins=await sb.from('docs').insert({coll:'users',data:userDoc}).select('id').single();
@@ -729,7 +856,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
           localUsers.push(Object.assign({},userDoc,{id:uid}));
           store('hw-local-users',JSON.stringify(localUsers));
         }
-        applyAccount({id:uid,_id:uid,login:login,name:displayName,doneIds:initialDone,skipIds:initialSkip});
+        applyAccount({id:uid,_id:uid,login:login,name:displayName,doneIds:initialDone,skipIds:initialSkip,personalTasks:initialPersonal});
         $('authForm').reset();
         $('authModal').hidden=true;
         banner('Аккаунт @'+login+' создан! Добро пожаловать, '+displayName+'.');
@@ -741,7 +868,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         var uName=existing.name||existing.login||login;
         var existingDone=Array.isArray(existing.doneIds)?existing.doneIds:getDoneIds();
         var existingSkip=Array.isArray(existing.skipIds)?existing.skipIds:getSkipIds();
-        applyAccount({id:existing._id||existing.id||('u_'+login.toLowerCase()),_id:existing._id||existing.id,login:existing.login||login,name:uName,doneIds:existingDone,skipIds:existingSkip});
+        var existingPersonal=Array.isArray(existing.personalTasks)?normalizePersonalTasks(existing.personalTasks):loadPersonalTasksFor(existing);
+        applyAccount({id:existing._id||existing.id||('u_'+login.toLowerCase()),_id:existing._id||existing.id,login:existing.login||login,name:uName,doneIds:existingDone,skipIds:existingSkip,personalTasks:existingPersonal});
         $('authForm').reset();
         $('authModal').hidden=true;
         banner('Вы вошли как '+uName+' (@'+login+').');
@@ -955,7 +1083,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       btn.appendChild(el('span',null,s.name));
       btn.appendChild(el('span','chip-skip',sk+' '+(sk===1?'пропуск':(sk>=2&&sk<=4?'пропуска':'пропусков'))));
       btn.addEventListener('click',function(){
-        state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;
+        state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;$('editSubForm').hidden=true;
         renderSubs();renderLectures();renderMaterials();
         var det=$('subDetail');if(det&&!det.hidden) det.scrollIntoView({behavior:'smooth',block:'nearest'});
       });
@@ -973,7 +1101,155 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   $('tabSub').addEventListener('click',function(){showView('sub')});
 
   $('calSearch').addEventListener('input',function(){state.calQuery=$('calSearch').value.trim().toLowerCase();renderCalSearch()});
-  $('calSubFilter').addEventListener('change',function(){state.calSubj=$('calSubFilter').value;renderCal();renderDay();renderCalSearch()});
+  $('calSubFilter').addEventListener('change',function(){state.calSubj=$('calSubFilter').value;renderCal();renderDay();renderCalSearch();renderDeadlines()});
+  $('onlyUndoneHw').addEventListener('change',function(){
+    state.onlyUndone=!!$('onlyUndoneHw').checked;
+    renderCal();renderDay();renderCalSearch();renderDeadlines();
+  });
+
+  function renderPersonalSubjectSelect(){
+    var sel=$('ptSubject');if(!sel) return;
+    var old=sel.value;sel.textContent='';
+    var emptyOpt=el('option',null,'Без привязки к предмету');emptyOpt.value='';sel.appendChild(emptyOpt);
+    activeSubjects().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){
+      var o=el('option',null,s.name);o.value=s._id;sel.appendChild(o);
+    });
+    if(old&&Array.prototype.some.call(sel.options,function(o){return o.value===old})) sel.value=old;
+    else sel.value='';
+  }
+
+  $('addPersonalTaskBtn').addEventListener('click',function(){
+    var f=$('personalTaskForm');f.hidden=!f.hidden;
+    if(!f.hidden){
+      renderPersonalSubjectSelect();
+      if(!$('ptDeadline').value){
+        var d=new Date(Date.now()+86400000);
+        $('ptDeadline').value=ymd(d)+'T18:00';
+      }
+      setSt('ptStatus','');$('ptTitle').focus();
+    }
+  });
+
+  $('personalTaskForm').addEventListener('submit',async function(ev){
+    ev.preventDefault();if(busy.pt) return;
+    var title=$('ptTitle').value.trim(),deadline=$('ptDeadline').value;
+    if(!title||!deadline) return;
+    busy.pt=true;$('ptSend').disabled=true;setSt('ptStatus','Сохраняем…');
+    var next=state.personalTasks.slice();
+    next.push({
+      id:'pt_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      title:title,
+      deadline:deadline,
+      subjectId:$('ptSubject').value||'',
+      done:false,
+      createdAt:Date.now()
+    });
+    await savePersonalTasks(next);
+    $('ptTitle').value='';$('ptDeadline').value='';$('ptSubject').value='';
+    $('personalTaskForm').hidden=true;setSt('ptStatus','');
+    busy.pt=false;$('ptSend').disabled=false;
+  });
+
+  async function togglePersonalTaskDone(taskId){
+    var next=state.personalTasks.map(function(t){
+      return t.id===taskId?Object.assign({},t,{done:!t.done}):t;
+    });
+    await savePersonalTasks(next);
+  }
+
+  async function removePersonalTask(taskId){
+    var key='pt_'+taskId;
+    if(state.confirm!==key){state.confirm=key;renderDeadlines();return;}
+    state.confirm=null;
+    var next=state.personalTasks.filter(function(t){return t.id!==taskId});
+    await savePersonalTasks(next);
+  }
+
+  function renderDeadlines(){
+    var box=$('deadlineList');box.textContent='';
+    var sf=state.calSubj;
+    var entries=[];
+
+    state.lessons.forEach(function(l){
+      if(!l.deadline||!l.hwText) return;
+      if(sf){if(l.subjectId!==sf) return;}
+      else if(isLessonArchived(l)) return;
+      var done=isDone(l._id);
+      if(state.onlyUndone&&done) return;
+      entries.push({
+        type:'group',
+        id:l._id,
+        lessonId:l._id,
+        title:l.hwText,
+        subLabel:sName(l),
+        scCls:scOf(l),
+        deadline:l.deadline,
+        done:done
+      });
+    });
+
+    state.personalTasks.forEach(function(t){
+      if(sf&&t.subjectId!==sf) return;
+      var s=t.subjectId?subj(t.subjectId):null;
+      if(s&&isArchivedSubj(s)&&!sf) return;
+      if(state.onlyUndone&&t.done) return;
+      entries.push({
+        type:'personal',
+        id:t.id,
+        title:t.title,
+        subLabel:s?s.name:'Личное',
+        scCls:s?('sc'+(s.color%6)):'sc0',
+        deadline:t.deadline,
+        done:!!t.done
+      });
+    });
+
+    entries.sort(function(a,b){
+      if(a.done!==b.done) return a.done?1:-1;
+      return String(a.deadline).localeCompare(String(b.deadline));
+    });
+
+    if(!entries.length){
+      box.appendChild(el('div','meta',state.onlyUndone?'Несделанных дедлайнов нет — хвосты закрыты.':'Ближайших дедлайнов пока нет. Укажите срок сдачи у задания в занятии или добавьте «+ Личное задание».'));
+      return;
+    }
+
+    var nowMs=Date.now();
+    entries.slice(0,10).forEach(function(item){
+      var dueMs=new Date(item.deadline).getTime();
+      var overdue=!item.done&&!isNaN(dueMs)&&dueMs<nowMs;
+      var row=el('div','item');
+      var body=el('div','lbody');
+      var ti=el('div','ltitle');
+      ti.appendChild(document.createTextNode(item.subLabel+' · '+clip(item.title,90)));
+      if(item.type==='personal') ti.appendChild(el('span','badge-personal','Личное'));
+      if(item.done) ti.appendChild(el('span','badge-done','✓ Сделано'));
+      else ti.appendChild(el('span','badge-due'+(overdue?' overdue':''),'До '+fmtDeadline(item.deadline)));
+      body.appendChild(ti);
+
+      var acts=el('div','acts');
+      if(item.type==='group'&&item.lessonId){
+        var openBtn=el('button','ghost','Открыть пару');openBtn.type='button';
+        openBtn.addEventListener('click',function(){openLesson(item.lessonId)});
+        acts.appendChild(openBtn);
+        var doneBtn=el('button','ghost'+(item.done?' done-on':''),item.done?'✓ Сделано':'Отметить сделанным');doneBtn.type='button';
+        doneBtn.addEventListener('click',function(){toggleDone(item.lessonId)});
+        acts.appendChild(doneBtn);
+      }else{
+        var pDone=el('button','ghost'+(item.done?' done-on':''),item.done?'✓ Сделано':'Отметить сделанным');pDone.type='button';
+        pDone.addEventListener('click',function(){togglePersonalTaskDone(item.id)});
+        acts.appendChild(pDone);
+
+        var pKey='pt_'+item.id;
+        var pDel=el('button','ghost'+(state.confirm===pKey?' warn':''),state.confirm===pKey?'Точно удалить?':'Удалить');pDel.type='button';
+        pDel.addEventListener('click',function(){removePersonalTask(item.id)});
+        acts.appendChild(pDel);
+      }
+      body.appendChild(acts);
+      row.appendChild(body);
+      box.appendChild(row);
+    });
+  }
 
   function renderCalFilterOptions(){
     var sel=$('calSubFilter'),old=sel.value;sel.textContent='';
@@ -984,23 +1260,34 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     if(old&&Array.prototype.some.call(sel.options,function(o){return o.value===old})) sel.value=old;
     else sel.value='';
     state.calSubj=sel.value;
+    renderPersonalSubjectSelect();
+  }
+
+  function lessonMatchesFilters(l,sf){
+    if(sf){if(l.subjectId!==sf) return false;}
+    else if(isLessonArchived(l)) return false;
+    if(state.onlyUndone){
+      if(!l.hwText || isDone(l._id)) return false;
+    }
+    return true;
   }
 
   function renderCalSearch(){
     var box=$('searchResults');box.textContent='';
     var q=state.calQuery,sf=state.calSubj;
-    if(!q){box.hidden=true;return;}
+    $('hwFilterHint').textContent=state.onlyUndone?'Показаны только занятия с несделанным ДЗ':'';
+    if(!q&&!state.onlyUndone){box.hidden=true;return;}
     box.hidden=false;
     var matches=state.lessons.filter(function(l){
-      if(sf){if(l.subjectId!==sf) return false;}
-      else if(isLessonArchived(l)) return false;
+      if(!lessonMatchesFilters(l,sf)) return false;
+      if(!q) return true;
       var solsText=state.solutions.filter(function(s){return s.lessonId===l._id}).map(function(s){return (s.note||'')+' '+(s.fileName||'')}).join(' ');
       var hay=(sName(l)+' '+(l.room||'')+' '+(l.hwText||'')+' '+solsText).toLowerCase();
       return hay.indexOf(q)!==-1;
     }).sort(function(a,b){return (b.date+(b.start||'')).localeCompare(a.date+(a.start||''))}).slice(0,15);
 
     if(!matches.length){
-      box.appendChild(el('div','meta','Ничего не найдено по запросу «'+$('calSearch').value.trim()+'».'));
+      box.appendChild(el('div','meta',q?('Ничего не найдено по запросу «'+$('calSearch').value.trim()+'».') :'Нет занятий с несделанным ДЗ по выбранным условиям.'));
       return;
     }
     matches.forEach(function(l){
@@ -1010,6 +1297,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var ti=el('div','ltitle',sName(l)+' · '+shortDay(l.date)+(l.start?', '+l.start:''));
       if(isSkipped(l._id)) ti.appendChild(el('span','badge-skip','Пропущено'));
       if(isDone(l._id)) ti.appendChild(el('span','badge-done','Сделано'));
+      if(l.deadline&&!isDone(l._id)) ti.appendChild(el('span','badge-due','До '+fmtDeadline(l.deadline)));
       t.appendChild(ti);
       t.appendChild(el('div','hwline',l.hwText?clip(l.hwText,110):(l.room?'Аудитория '+l.room:'Без описания ДЗ')));
       b.appendChild(t);
@@ -1029,8 +1317,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     $('monthTitle').textContent=cap(m.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}));
     var sf=state.calSubj;
     var by={};state.lessons.forEach(function(l){
-      if(sf){if(l.subjectId!==sf) return;}
-      else if(isLessonArchived(l)) return;
+      if(!lessonMatchesFilters(l,sf)) return;
       (by[l.date]=by[l.date]||[]).push(l);
     });
     var grid=$('grid');grid.textContent='';
@@ -1043,11 +1330,14 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var hasHwOrSol=dayLs.some(function(l){
         return Boolean(l.hwText) || state.solutions.some(function(s){return s.lessonId===l._id});
       });
+      var hasPersonalDue=!state.onlyUndone&&state.personalTasks.some(function(t){
+        return !t.done && deadlineDayYmd(t.deadline)===key;
+      });
       var b=el('button','cell'+(key===today?' today':'')+(xs.length?' hasx'+(xs.some(function(l){return kindOf(l)==='exam'})?'':' cr'):''));b.type='button';
       b.setAttribute('aria-pressed',String(key===state.sel));
       b.appendChild(el('span',null,String(d)));
-      if(hasHwOrSol){
-        var fl=el('span','hwflag');fl.title='Есть ДЗ или решения';
+      if(hasHwOrSol||hasPersonalDue){
+        var fl=el('span','hwflag');fl.title=hasPersonalDue?'Есть личный дедлайн':'Есть ДЗ или решения';
         b.appendChild(fl);
       }
       var dots=el('span','dots');
@@ -1069,6 +1359,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var ti=el('div','ltitle',sName(l)+' · '+shortDay(l.date));
       if(isSkipped(l._id)) ti.appendChild(el('span','badge-skip','Пропущено'));
       if(isDone(l._id)) ti.appendChild(el('span','badge-done','Сделано'));
+      if(l.deadline&&!isDone(l._id)) ti.appendChild(el('span','badge-due','До '+fmtDeadline(l.deadline)));
       t.appendChild(ti);
       t.appendChild(el('div','hwline',clip(l.hwText,110)));
       b.appendChild(t);
@@ -1083,13 +1374,12 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var sf=state.calSubj;
     var list=state.lessons.filter(function(l){
       if(l.date!==state.sel) return false;
-      if(sf) return l.subjectId===sf;
-      return !isLessonArchived(l);
+      return lessonMatchesFilters(l,sf);
     }).sort(function(a,b){return (a.start||'').localeCompare(b.start||'')});
     if(!list.length){
       var e=el('div','empty');
-      e.appendChild(el('b',null,state.ready?'В этот день занятий нет':'Загружаем расписание…'));
-      if(state.ready) e.appendChild(document.createTextNode(state.lessons.length?'Выберите другой день, сбросьте фильтр или добавьте занятие.':'Добавьте первое занятие кнопкой «+ Добавить». Можно сразу повторить его на несколько недель.'));
+      e.appendChild(el('b',null,state.ready?(state.onlyUndone?'Нет занятий с несделанным ДЗ в этот день':'В этот день занятий нет'):'Загружаем расписание…'));
+      if(state.ready) e.appendChild(document.createTextNode(state.lessons.length?'Выберите другой день, отключите фильтр или добавьте занятие.':'Добавьте первое занятие кнопкой «+ Добавить». Можно сразу повторить его на несколько недель.'));
       box.appendChild(e);return;
     }
     list.forEach(function(l){
@@ -1104,6 +1394,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       if(skip) tt.appendChild(el('span','badge-skip','Пропущено'));
       if(done) tt.appendChild(el('span','badge-done','✓ Сделано'));
       else if(l.hwText) tt.appendChild(el('span','badge-hw','ДЗ'));
+      if(l.deadline&&!done) tt.appendChild(el('span','badge-due','До '+fmtDeadline(l.deadline)));
       body.appendChild(tt);
       if(l.room) body.appendChild(el('div','meta','Аудитория '+l.room));
       var n=state.solutions.filter(function(s){return s.lessonId===l._id}).length;
@@ -1158,7 +1449,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var series=Date.now().toString(36);
       for(var i=0;i<weeks;i++){
         await db.collection('lessons').add({subjectId:sid,subjectName:sname,subjectColor:scol,date:addDays(date,7*i),start:start,end:$('lsEnd').value||'',
-          room:$('lsRoom').value.trim(),hwText:'',kind:kind,seriesId:series,createdBy:state.me,createdByName:name,createdAt:Date.now()});
+          room:$('lsRoom').value.trim(),hwText:'',deadline:'',kind:kind,seriesId:series,createdBy:state.me,createdByName:name,createdAt:Date.now()});
       }
       state.sel=date;var d=parseYmd(date);state.month=new Date(d.getFullYear(),d.getMonth(),1);
       $('lsNew').value='';$('lsRoom').value='';$('lessonForm').hidden=true;setSt('lsStatus','');
@@ -1186,8 +1477,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var lines=[
       (kindOf(l)!=='lesson'?KIND[kindOf(l)]+': ':'')+sName(l),
       'Дата: '+longDay(l.date)+(l.start?', '+l.start+(l.end?'–'+l.end:''):'')+(l.room?' (ауд. '+l.room+')':''),
+      l.deadline?'Срок сдачи: '+fmtDeadline(l.deadline):'',
       l.hwText?'Задание:\n'+l.hwText:'Задание пока не указано'
-    ];
+    ].filter(Boolean);
     var text=lines.join('\n');
     try{
       await navigator.clipboard.writeText(text);
@@ -1223,8 +1515,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     head.appendChild(el('div','meta',longDay(l.date)+', '+(l.start||'')+(l.end?'–'+l.end:'')+(l.room?' · аудитория '+l.room:'')));
 
     var hw=$('hwView');hw.textContent='';
-    if(l.hwText){
-      hw.appendChild(el('div','pre',l.hwText));
+    if(l.hwText||l.deadline){
+      if(l.deadline) hw.appendChild(el('div','meta','Срок сдачи: '+fmtDeadline(l.deadline)));
+      if(l.hwText) hw.appendChild(el('div','pre hwline',l.hwText));
       if(l.hwBy) hw.appendChild(el('div','meta','Добавил(а) '+l.hwBy+(l.hwAt?', '+fmtStamp(l.hwAt):'')));
     }else hw.appendChild(el('div','meta','Пока ничего не добавлено. Впишите, что задал преподаватель, и все увидят.'));
 
@@ -1255,7 +1548,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 
   $('hwEdit').addEventListener('click',function(){
     var l=lessonById(state.open);if(!l) return;
-    $('hwText').value=l.hwText||'';$('hwForm').hidden=false;$('hwText').focus();setSt('hwStatus','');
+    $('hwText').value=l.hwText||'';
+    $('hwDeadline').value=l.deadline||'';
+    $('hwForm').hidden=false;$('hwText').focus();setSt('hwStatus','');
   });
   $('hwCancel').addEventListener('click',function(){$('hwForm').hidden=true});
   $('hwForm').addEventListener('submit',async function(ev){
@@ -1263,7 +1558,12 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var name=needName('hwStatus');if(!name) return;
     busy.hw=true;$('hwSave').disabled=true;setSt('hwStatus','Сохраняем…');
     try{
-      await db.collection('lessons').doc(state.open).update({hwText:$('hwText').value.trim(),hwBy:name,hwAt:Date.now()});
+      await db.collection('lessons').doc(state.open).update({
+        hwText:$('hwText').value.trim(),
+        deadline:$('hwDeadline').value||'',
+        hwBy:name,
+        hwAt:Date.now()
+      });
       $('hwForm').hidden=true;setSt('hwStatus','');
     }catch(e){setSt('hwStatus',errText(e),true)}
     busy.hw=false;$('hwSave').disabled=false;
@@ -1450,6 +1750,24 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     busy.sub=false;
   });
 
+  $('editSubCancel').addEventListener('click',function(){$('editSubForm').hidden=true;setSt('editSubStatus','')});
+  $('editSubForm').addEventListener('submit',async function(ev){
+    ev.preventDefault();if(busy.edSub||!db||!state.subj) return;
+    var s=subj(state.subj);if(!s) return;
+    var nn=$('editSubName').value.trim();
+    if(!nn){setSt('editSubStatus','Введите название предмета.',true);return}
+    busy.edSub=true;$('editSubSave').disabled=true;setSt('editSubStatus','Сохраняем…');
+    try{
+      await db.collection('subjects').doc(s._id).update({
+        name:nn,
+        teacher:$('editSubTeacher').value.trim()
+      });
+      $('editSubForm').hidden=true;setSt('editSubStatus','');
+      banner('Предмет обновлён.');
+    }catch(e){setSt('editSubStatus',errText(e),true)}
+    busy.edSub=false;$('editSubSave').disabled=false;
+  });
+
   function renderSubs(){
     var chips=$('subChips');chips.textContent='';
     var visibleSubs=state.showArchived?state.subjects:activeSubjects();
@@ -1462,11 +1780,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       if(isArchivedSubj(s)) b.style.opacity='.68';
       var sk=skipsForSubject(s._id);
       if(sk>0) b.appendChild(el('span','chip-skip','пропусков: '+sk));
-      b.addEventListener('click',function(){state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;renderSubs();renderLectures();renderMaterials()});
+      b.addEventListener('click',function(){state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;$('editSubForm').hidden=true;renderSubs();renderLectures();renderMaterials()});
       chips.appendChild(b);
     });
     var s=subj(state.subj);$('subDetail').hidden=!s;
-    if(!s) return;
+    if(!s){$('editSubForm').hidden=true;return;}
     var head=$('subHead');head.className='card striped sc'+(s.color%6);head.textContent='';
     head.appendChild(el('h2',null,s.name+(isArchivedSubj(s)?' · В архиве':'')));
     if(s.teacher) head.appendChild(el('div','meta','Преподаватель: '+s.teacher));
@@ -1479,6 +1797,19 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
 
     var acts=el('div','acts');
+    var edSubBtn=el('button','ghost','Редактировать предмет');edSubBtn.type='button';
+    edSubBtn.addEventListener('click',function(){
+      var ef=$('editSubForm');
+      ef.hidden=!ef.hidden;
+      if(!ef.hidden){
+        $('editSubName').value=s.name||'';
+        $('editSubTeacher').value=s.teacher||'';
+        setSt('editSubStatus','');
+        $('editSubName').focus();
+      }
+    });
+    acts.appendChild(edSubBtn);
+
     if(!isArchivedSubj(s)){
       var purgeChk=el('input');purgeChk.type='checkbox';purgeChk.id='purgeSubFilesChk';
       var purgeLbl=el('label','check');purgeLbl.appendChild(purgeChk);
@@ -1605,7 +1936,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   }
 
   function renderAll(){
-    renderNotices();renderCalFilterOptions();renderCalSearch();renderRecent();renderExams();renderCal();renderDay();renderSubjectSelect();
+    renderNotices();renderCalFilterOptions();renderCalSearch();renderDeadlines();renderRecent();renderExams();renderCal();renderDay();renderSubjectSelect();
     if(state.view==='lesson') renderLesson();
     renderSkipSummary();renderSubs();renderSubSearch();renderLectures();renderMaterials();
   }
@@ -1662,7 +1993,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     COLLS.forEach(function(c){state[c]=[]});
     var matchedAcc=null;
     rows.forEach(function(r){
-      if(r.coll==='users'&&currentAccount){
+      if(r.coll==='users'&¤tAccount){
         var uLogin=((r.data&&r.data.login)||'').toLowerCase();
         var cLogin=(currentAccount.login||'').toLowerCase();
         if((currentAccount._id&&r.id===currentAccount._id)||(cLogin&&uLogin===cLogin)){
@@ -1682,6 +2013,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       store('hw-account',JSON.stringify(currentAccount));
       setDoneIdsLocal(Array.isArray(matchedAcc.doneIds)?matchedAcc.doneIds:[],false);
       setSkipIdsLocal(Array.isArray(matchedAcc.skipIds)?matchedAcc.skipIds:[],false);
+      state.personalTasks=loadPersonalTasksFor(currentAccount);
+    }else{
+      state.personalTasks=loadPersonalTasksFor(currentAccount);
     }
   }
   async function refresh(){
