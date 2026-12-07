@@ -451,6 +451,34 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       <div class="stack" id="matList"></div>
     </section>
   </main>
+    <main id="vProfile" class="stack" hidden>
+      <section class="card">
+        <h2>Аккаунт и подпись</h2>
+        <div class="meta" id="profAccountStatus"></div>
+        <form class="formgrid" id="profileNameForm">
+          <label class="full">Отображаемое имя<input type="text" id="profNameInput" placeholder="Например: Карина"></label>
+          <div class="full head">
+            <button type="submit" class="primary small" id="profNameSave">Сохранить имя</button>
+            <span class="status" id="profNameStatus" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Тема оформления</h2>
+        <div class="theme-group" role="group" aria-label="Тема оформления">
+          <button type="button" id="themeAuto" data-theme-mode="auto" aria-pressed="false">Авто</button>
+          <button type="button" id="themeLight" data-theme-mode="light" aria-pressed="false">Светлая</button>
+          <button type="button" id="themeDark" data-theme-mode="dark" aria-pressed="false">Тёмная</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Моя статистика</h2>
+        <div class="meta" id="profStats"></div>
+      </section>
+    </main>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
@@ -1105,11 +1133,63 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
   }
 
-  function showView(v){
+  function function showView(v){
+  state.view=v;
+  $('vCal').hidden=v!=='cal';
+  $('vLesson').hidden=v!=='lesson';
+  $('vSub').hidden=v!=='sub';
+  $('vProfile').hidden=v!=='profile';
+  $('tabCal').setAttribute('aria-pressed',String(v==='cal'||v==='lesson'));
+  $('tabSub').setAttribute('aria-pressed',String(v==='sub'));
+  $('tabProfile').setAttribute('aria-pressed',String(v==='profile'));
+  state.confirm=null;
+  renderAll();
+}
+$('tabCal').addEventListener('click',function(){state.open=null;showView('cal')});
+$('tabSub').addEventListener('click',function(){showView('sub')});
+$('tabProfile').addEventListener('click',function(){state.open=null;showView('profile')});
     state.view=v;
     $('vCal').hidden=v!=='cal';$('vLesson').hidden=v!=='lesson';$('vSub').hidden=v!=='sub';
     $('tabCal').setAttribute('aria-pressed',String(v!=='sub'));$('tabSub').setAttribute('aria-pressed',String(v==='sub'));
     state.confirm=null;renderAll();
+function renderProfile(){
+  var acc=currentAccount;
+  $('profAccountStatus').textContent=acc
+    ? ('Вы вошли как '+(acc.name||acc.login)+' (@'+acc.login+')')
+    : 'Гостевой режим: часть настроек хранится только в этом браузере.';
+  if(!$('profNameInput').value && $('me').value){
+    $('profNameInput').value=$('me').value;
+  }
+  var doneCount=getDoneIds().length;
+  var skipCount=getSkipIds().length;
+  var personalCount=(state.personalTasks||[]).length;
+  $('profStats').textContent='Отмечено выполненных ДЗ: '+doneCount+' · Пропущено пар: '+skipCount+' · Личных заданий: '+personalCount;
+}
+
+$('profileNameForm').addEventListener('submit',async function(ev){
+  ev.preventDefault();
+  var nextName=$('profNameInput').value.trim();
+  if(!nextName){setSt('profNameStatus','Введите имя.',true);return}
+  $('me').value=nextName;
+  store('hw-author',nextName);
+  if(currentAccount){
+    currentAccount.name=nextName;
+    store('hw-account',JSON.stringify(currentAccount));
+    $('authName').textContent=nextName;
+    $('authAvatar').textContent=cap(nextName).charAt(0)||'С';
+    if(currentAccount._id&&sb){
+      try{
+        var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{name:nextName}});
+        if(r.error) throw r.error;
+      }catch(e){
+        setSt('profNameStatus','Имя сохранено локально, но не ушло в базу.',true);
+        return;
+      }
+    }
+  }
+  setSt('profNameStatus','Имя сохранено.');
+  banner('Имя профиля обновлено.');
+});
   }
   $('tabCal').addEventListener('click',function(){state.open=null;showView('cal')});
   $('tabSub').addEventListener('click',function(){showView('sub')});
