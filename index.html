@@ -1852,8 +1852,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       l.deadline?'Срок сдачи: '+fmtDeadline(l.deadline):'',
       l.hwText?'Задание:'+l.hwText:'Задание пока не указано'
     ].filter(Boolean);
-    var text=lines.join('
-');
+    var text=lines.join('\n');
     try{
       await navigator.clipboard.writeText(text);
       banner('Скопировано! Можно вставлять в чат группы.');
