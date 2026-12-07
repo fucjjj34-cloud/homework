@@ -2080,11 +2080,8 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   }
 
   /* ---------- экспорт в календарь (.ics) ---------- */
-  function icsEsc(t){return String(t==null?'':t).replace(/\/g,'\\').replace(/
-?
-/g,'\n').replace(/,/g,'\,').replace(/;/g,'\;')}
-  function icsFold(line){var out=[];while(line.length>60){out.push(line.slice(0,60));line=' '+line.slice(60)}out.push(line);return out.join('
-')}
+  function icsEsc(t){return String(t==null?'':t).replace(/\/g,'\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\,').replace(/;/g,'\;')}
+  function icsFold(line){var out=[];while(line.length>60){out.push(line.slice(0,60));line=' '+line.slice(60)}out.push(line);return out.join('\r\n')}
   function icsLocal(date,time){var p=date.split('-'),t=(time||'09:00').split(':');return p[0]+p[1]+p[2]+'T'+pad(+t[0]||0)+pad(+t[1]||0)+'00'}
   function icsEndLocal(l){
     if(l.end) return icsLocal(l.date,l.end);
@@ -2102,12 +2099,10 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     if(l.deadline) desc.push('Срок сдачи: '+fmtDeadline(l.deadline));
     var lines=['BEGIN:VEVENT','UID:'+l._id+'@homework-group','DTSTAMP:'+icsNow(),'DTSTART:'+icsLocal(l.date,l.start),'DTEND:'+icsEndLocal(l),'SUMMARY:'+icsEsc(title)];
     if(l.room) lines.push('LOCATION:'+icsEsc('Аудитория '+l.room));
-    if(desc.length) lines.push('DESCRIPTION:'+icsEsc(desc.join('
-')));
+    if(desc.length) lines.push('DESCRIPTION:'+icsEsc(desc.join('\n')));
     if(l.status==='cancelled') lines.push('STATUS:CANCELLED');
     lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT'+(kind==='lesson'?30:1440)+'M','END:VALARM','END:VEVENT');
-    return lines.map(icsFold).join('
-');
+    return lines.map(icsFold).join('\r\n');
   }
   function downloadIcs(list,filename){
     if(!list.length){banner('Нет событий для экспорта.');return}
