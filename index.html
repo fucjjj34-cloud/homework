@@ -132,6 +132,17 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .lb-body iframe{width:100%;height:100%;max-width:960px;border:0;border-radius:10px;background:#fff}
 @media (max-width:520px){.formgrid{grid-template-columns:1fr}.who{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.authbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.auth-info{display:flex;gap:10px;align-items:center;min-width:0}
+.auth-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:.9rem;flex:none}
+.modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(10,16,24,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+.modal-tabs button{background:transparent;color:var(--muted);padding:7px 10px;font-size:.88rem}
+.modal-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+
 </style>
 
 <script src="config.js"></script>
@@ -142,7 +153,23 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     <p class="sub">Расписание занятий, задания преподавателей, решения и лекции в одном месте.</p>
   </header>
 
-  <div class="who"><label>Ваше имя<input type="text" id="me" autocomplete="name" placeholder="Например, Аня К."></label></div>
+  <div class="authbar" id="authBar">
+    <div class="auth-info" id="authGuest">
+      <span>Вы не вошли — записи будут от имени гостя</span>
+    </div>
+    <div class="auth-info" id="authUser" hidden>
+      <span class="avatar" id="authAvatar">К</span>
+      <div>
+        <div id="authName" style="font-weight:600;font-size:.92rem"></div>
+        <div class="meta" id="authEmail"></div>
+      </div>
+    </div>
+    <div class="auth-btns">
+      <button type="button" class="primary small" id="openAuthBtn">Войти / Регистрация</button>
+      <button type="button" class="ghost" id="logoutBtn" hidden>Выйти</button>
+    </div>
+  </div>
+  <input type="hidden" id="me">
   <p class="banner" id="banner" hidden></p>
 
   <nav class="tabs" aria-label="Разделы">
@@ -323,6 +350,36 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 </div>
 
 <!-- ЛАЙТБОКС -->
+
+<!-- МОДАЛЬНОЕ ОКНО ВХОДА И РЕГИСТРАЦИИ -->
+<div class="modal-backdrop" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="modal-card">
+    <div class="head">
+      <h2 id="authModalTitle">Аккаунт студента</h2>
+      <button type="button" class="ghost" id="closeAuthBtn">✕</button>
+    </div>
+    <div class="modal-tabs" role="tablist">
+      <button type="button" id="modeLogin" aria-pressed="true">Вход</button>
+      <button type="button" id="modeSignup" aria-pressed="false">Регистрация</button>
+    </div>
+    <form class="stack" id="authForm">
+      <label id="authNameWrap" hidden>Ваше имя и фамилия
+        <input type="text" id="authFullName" autocomplete="name" placeholder="Например, Карина Ч.">
+      </label>
+      <label>Email
+        <input type="email" id="authEmailInput" autocomplete="email" placeholder="student@example.com" required>
+      </label>
+      <label>Пароль
+        <input type="password" id="authPassInput" autocomplete="current-password" placeholder="Минимум 6 символов" minlength="6" required>
+      </label>
+      <div class="head" style="margin-top:4px">
+        <button type="submit" class="primary" id="authSubmitBtn">Войти</button>
+        <span class="status" id="authStatus" role="status"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true">
   <div class="lb-bar">
     <span class="lb-title" id="lbTitle"></span>
@@ -393,7 +450,119 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       unavailable:'Хранилище временно недоступно, повторите через минуту.',quota_exceeded:'Хранилище страницы заполнено.',resource_exhausted:'Слишком много запросов, подождите минуту.'};
     return (m[c]||'Не получилось сохранить.')+(c?' (код: '+c+')':'')+(e&&e.message?' '+String(e.message).slice(0,160):'');
   }
-  function needName(st){var n=$('me').value.trim();if(!n){setSt(st,'Сначала впишите своё имя вверху страницы.',true);$('me').focus();return null}store('hw-author',n);return n}
+  var authMode='login', currentAccount=null;
+
+  function applyAccount(acc){
+    currentAccount=acc||null;
+    var guestEl=$('authGuest'), userEl=$('authUser'), logoutEl=$('logoutBtn'), openEl=$('openAuthBtn');
+    if(currentAccount){
+      var displayName=(currentAccount.name||currentAccount.email||'Студент').trim();
+      $('me').value=displayName;
+      state.me=currentAccount.id||currentAccount.email||deviceId();
+      store('hw-author',displayName);
+      store('hw-account',JSON.stringify(currentAccount));
+      $('authName').textContent=displayName;
+      $('authEmail').textContent=currentAccount.email||'Локальный профиль';
+      $('authAvatar').textContent=cap(displayName).charAt(0)||'С';
+      guestEl.hidden=true;userEl.hidden=false;logoutEl.hidden=false;openEl.textContent='Сменить аккаунт';
+    }else{
+      var savedName=store('hw-author')||'';
+      $('me').value=savedName;
+      state.me=deviceId();
+      guestEl.hidden=false;userEl.hidden=true;logoutEl.hidden=true;openEl.textContent='Войти / Регистрация';
+    }
+    renderAll();
+  }
+
+  function setAuthMode(mode){
+    authMode=mode;
+    var isSignup=mode==='signup';
+    $('modeLogin').setAttribute('aria-pressed',String(!isSignup));
+    $('modeSignup').setAttribute('aria-pressed',String(isSignup));
+    $('authNameWrap').hidden=!isSignup;
+    $('authPassInput').autocomplete=isSignup?'new-password':'current-password';
+    $('authSubmitBtn').textContent=isSignup?'Зарегистрироваться':'Войти';
+    setSt('authStatus','');
+  }
+
+  $('openAuthBtn').addEventListener('click',function(){
+    setAuthMode('login');
+    $('authModal').hidden=false;
+    $('authEmailInput').focus();
+  });
+  $('closeAuthBtn').addEventListener('click',function(){$('authModal').hidden=true;setSt('authStatus','')});
+  $('authModal').addEventListener('click',function(e){if(e.target===$('authModal')){$('authModal').hidden=true;setSt('authStatus','')}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('authModal').hidden){$('authModal').hidden=true;setSt('authStatus','')}});
+  $('modeLogin').addEventListener('click',function(){setAuthMode('login')});
+  $('modeSignup').addEventListener('click',function(){setAuthMode('signup')});
+
+  $('logoutBtn').addEventListener('click',async function(){
+    try{if(sb&&sb.auth) await sb.auth.signOut();}catch(e){}
+    store('hw-account','');
+    applyAccount(null);
+    banner('Вы вышли из аккаунта.');
+  });
+
+  $('authForm').addEventListener('submit',async function(ev){
+    ev.preventDefault();
+    var email=$('authEmailInput').value.trim();
+    var pass=$('authPassInput').value;
+    var fullName=$('authFullName').value.trim();
+    if(!email||!pass) return;
+    if(authMode==='signup'&&!fullName){
+      setSt('authStatus','Укажите ваше имя.',true);
+      $('authFullName').focus();return;
+    }
+    $('authSubmitBtn').disabled=true;
+    setSt('authStatus',authMode==='signup'?'Создаём аккаунт…':'Входим…');
+    try{
+      if(sb&&sb.auth){
+        if(authMode==='signup'){
+          var res=await sb.auth.signUp({email:email,password:pass,options:{data:{full_name:fullName}}});
+          if(res.error) throw res.error;
+          var u=res.data&&res.data.user;
+          if(res.data&&res.data.session&&u){
+            applyAccount({id:u.id,email:u.email||email,name:fullName});
+            $('authModal').hidden=true;
+            banner('Аккаунт создан, добро пожаловать, '+fullName+'!');
+          }else{
+            setSt('authStatus','Письмо для подтверждения отправлено на '+email+'. После подтверждения войдите.',false);
+          }
+        }else{
+          var lin=await sb.auth.signInWithPassword({email:email,password:pass});
+          if(lin.error) throw lin.error;
+          var lu=lin.data&&lin.data.user;
+          var lname=(lu&&lu.user_metadata&&(lu.user_metadata.full_name||lu.user_metadata.name))||email.split('@')[0];
+          applyAccount({id:lu?lu.id:email,email:lu?lu.email:email,name:lname});
+          $('authModal').hidden=true;
+          banner('Вы вошли как '+lname+'.');
+        }
+      }else{
+        var accName=fullName||email.split('@')[0];
+        applyAccount({id:'local_'+btoa(unescape(encodeURIComponent(email))).slice(0,16),email:email,name:accName});
+        $('authModal').hidden=true;
+        banner('Сохранён локальный профиль: '+accName+'.');
+      }
+    }catch(e){
+      var msg=(e&&e.message)||'Ошибка входа или регистрации.';
+      if(/invalid login credentials/i.test(msg)) msg='Неверный email или пароль.';
+      else if(/email not confirmed/i.test(msg)) msg='Подтвердите почту по ссылке из письма.';
+      else if(/user already registered/i.test(msg)) msg='Такой email уже зарегистрирован — переключитесь на «Вход».';
+      setSt('authStatus',msg,true);
+    }
+    $('authSubmitBtn').disabled=false;
+  });
+
+  function needName(st){
+    var n=$('me').value.trim();
+    if(!n){
+      setSt(st,'Сначала войдите или зарегистрируйтесь вверху страницы.',true);
+      $('openAuthBtn').click();
+      return null;
+    }
+    store('hw-author',n);
+    return n;
+  }
   async function uploadFile(file){
     if(!assets) throw {code:'capability_disabled'};
     var type=typeFor(file); if(!type) throw {code:'unsupported_type'};
@@ -1052,9 +1221,12 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function stickyBanner(t){var b=$('banner');clearTimeout(bannerT);b.textContent=t;b.hidden=false}
 
   /* ---------- запуск ---------- */
-  var saved=store('hw-author');if(saved) $('me').value=saved;
+  var savedAcc=null;
+  try{savedAcc=JSON.parse(store('hw-account')||'null');}catch(e){savedAcc=null;}
+  var saved=store('hw-author');if(saved&&!savedAcc) $('me').value=saved;
   state.me=deviceId();state.canEdit=false;
-  renderAll();
+  if(savedAcc&&savedAcc.name) applyAccount(savedAcc);
+  else renderAll();
   (async function(){
     if(!cfg.supabaseUrl||!cfg.supabaseKey||/ВСТАВЬ/.test(cfg.supabaseUrl+cfg.supabaseKey)){
       state.ready=true;renderAll();
@@ -1062,6 +1234,23 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     }
     if(!window.supabase){state.ready=true;renderAll();stickyBanner('Не загрузилась библиотека Supabase. Проверьте интернет и обновите страницу.');return}
     sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
+    try{
+      if(sb.auth){
+        var sessRes=await sb.auth.getSession();
+        var su=sessRes&&sessRes.data&&sessRes.data.session&&sessRes.data.session.user;
+        if(su){
+          var sname=(su.user_metadata&&(su.user_metadata.full_name||su.user_metadata.name))||(su.email||'').split('@')[0];
+          applyAccount({id:su.id,email:su.email,name:sname});
+        }
+        sb.auth.onAuthStateChange(function(_ev,session){
+          var au=session&&session.user;
+          if(au){
+            var aname=(au.user_metadata&&(au.user_metadata.full_name||au.user_metadata.name))||(au.email||'').split('@')[0];
+            applyAccount({id:au.id,email:au.email,name:aname});
+          }
+        });
+      }
+    }catch(e){}
     db=makeDb();assets=assetsAdapter;
     try{await refresh()}catch(e){
       state.ready=true;renderAll();
@@ -1074,5 +1263,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   })();
 })();
 </script>
+
 
 
