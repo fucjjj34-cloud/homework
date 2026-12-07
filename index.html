@@ -3,17 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Домашка группы</title>
-<meta name="theme-color" content="#1d4ed8">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
 <style>
-/* Layout: одна колонка. Вкладки «Расписание» (календарь месяца, занятия дня, страница занятия с ДЗ и решениями) и «Предметы и лекции». */
 :root{
   --bg:#f2f5f8; --surface:#ffffff; --ink:#14202b; --muted:#5a6b7a; --line:#dbe2e9;
   --accent:#1d4ed8; --accent-ink:#ffffff; --tint:#e6edfd; --danger:#b42318;
   --ok:#0b7a5c; --ok-tint:#e4f6f0;
+  --skip:#b54708; --skip-tint:#fef3c7;
   --c0:#1d4ed8; --c1:#0b7a5c; --c2:#c2410c; --c3:#a21caf; --c4:#be123c; --c5:#8a5a00;
   --ex:#b42318; --ex-tint:#fdecea; --cr:#a15c00; --cr-tint:#fdf1dc;
   --font-display:'Unbounded','Onest',system-ui,sans-serif;
@@ -23,11 +19,13 @@
   --bg:#0e151d; --surface:#16202b; --ink:#e7edf3; --muted:#92a3b3; --line:#25313e;
   --accent:#7ea4ff; --accent-ink:#0b1220; --tint:#1c2a45; --danger:#ff8a80;
   --ok:#4fd1a5; --ok-tint:#142f28;
+  --skip:#fbbf24; --skip-tint:#3a290b;
   --c0:#7ea4ff; --c1:#4fd1a5; --c2:#ff9a62; --c3:#e08bf0; --c4:#ff7a9c; --c5:#e5b84a; --ex:#ff8a80; --ex-tint:#3a1d1f; --cr:#f0b85a; --cr-tint:#37290f; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e151d; --surface:#16202b; --ink:#e7edf3; --muted:#92a3b3; --line:#25313e;
   --accent:#7ea4ff; --accent-ink:#0b1220; --tint:#1c2a45; --danger:#ff8a80;
   --ok:#4fd1a5; --ok-tint:#142f28;
+  --skip:#fbbf24; --skip-tint:#3a290b;
   --c0:#7ea4ff; --c1:#4fd1a5; --c2:#ff9a62; --c3:#e08bf0; --c4:#ff7a9c; --c5:#e5b84a; --ex:#ff8a80; --ex-tint:#3a1d1f; --cr:#f0b85a; --cr-tint:#37290f; color-scheme:dark}
 .sc0{--sc:var(--c0)}.sc1{--sc:var(--c1)}.sc2{--sc:var(--c2)}.sc3{--sc:var(--c3)}.sc4{--sc:var(--c4)}.sc5{--sc:var(--c5)}
 [hidden]{display:none!important}
@@ -46,7 +44,7 @@ h2{font-size:1.05rem;margin:0;font-weight:600}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .full{grid-column:1/-1}
 label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--muted);font-weight:500;min-width:0}
-input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
+input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],input[type=password],select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;min-width:0}
 textarea{min-height:84px;resize:vertical}
 input[type=file]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px dashed var(--line);border-radius:9px;padding:10px;width:100%;min-width:0}
 input[type=checkbox],input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--accent)}
@@ -59,13 +57,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .ghost{background:transparent;color:var(--muted);border-color:var(--line);padding:6px 11px;font-size:.82rem;font-weight:500}
 .ghost.warn{color:var(--danger);border-color:var(--danger)}
 .ghost.done-on{background:var(--ok-tint);color:var(--ok);border-color:var(--ok);font-weight:600}
+.ghost.skip-on{background:var(--skip-tint);color:var(--skip);border-color:var(--skip);font-weight:600}
 .status{font-size:.85rem;color:var(--muted);align-self:center;min-width:0}
 .status.err{color:var(--danger)}
 .hint{font-size:.78rem;color:var(--muted);margin:0}
 .banner{background:var(--tint);color:var(--ink);border-radius:10px;padding:10px 12px;margin:0;font-size:.88rem}
-.who{display:flex;gap:10px;align-items:center}
-.who label{flex:1;flex-direction:row;align-items:center;gap:10px}
-.who input{flex:1}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px}
 .tabs button{background:transparent;color:var(--muted);padding:9px 10px;font-size:.92rem}
 .tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
@@ -85,6 +81,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .lesson{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sc);border-radius:12px;padding:12px 14px}
 .lesson.is-done{opacity:.72}
 .lesson.is-done .ltitle{text-decoration:line-through;text-decoration-color:var(--muted)}
+.lesson.is-skip{background:var(--skip-tint)}
 .time{flex:none;width:58px;font-variant-numeric:tabular-nums;font-weight:600;font-size:.88rem;line-height:1.35}
 .time small{display:block;color:var(--muted);font-weight:400;font-size:.78rem}
 .lbody{flex:1;min-width:0}
@@ -92,7 +89,18 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .meta{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
 .hwline{margin-top:4px;font-size:.88rem;overflow-wrap:anywhere}
 .badge-done{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--ok-tint);color:var(--ok);vertical-align:middle}
+.badge-skip{display:inline-block;font-size:.7rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--skip-tint);color:var(--skip);vertical-align:middle}
 .badge-hw{display:inline-block;font-size:.68rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--tint);color:var(--accent);vertical-align:middle}
+.badge-pin{display:inline-block;font-size:.68rem;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:6px;background:var(--tint);color:var(--accent);vertical-align:middle}
+.tag-pill{display:inline-block;font-size:.7rem;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--surface);border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+.tag-pill.urgent{background:var(--ex-tint);border-color:transparent;color:var(--ex)}
+.tag-pill.schedule{background:var(--tint);border-color:transparent;color:var(--accent)}
+.chip-skip{font-size:.74rem;font-weight:600;border-radius:99px;padding:1px 7px;background:var(--skip-tint);color:var(--skip)}
+.skip-summary-grid{display:flex;flex-wrap:wrap;gap:8px}
+.skip-row-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--sc);border-radius:10px;padding:8px 12px;color:var(--ink);font:inherit;font-size:.86rem;font-weight:500;flex:1 1 200px;text-align:left}
+.skip-row-btn:hover{border-color:var(--accent)}
+.notice{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.notice.pinned{border-color:var(--accent);background:var(--tint)}
 .stack{display:flex;flex-direction:column;gap:8px}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
@@ -133,7 +141,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .lb-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto}
 .lb-body img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .lb-body iframe{width:100%;height:100%;max-width:960px;border:0;border-radius:10px;background:#fff}
-@media (max-width:520px){.formgrid{grid-template-columns:1fr}.who{flex-wrap:wrap}}
+@media (max-width:520px){.formgrid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .authbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -180,6 +188,30 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   </nav>
 
   <main id="vCal" class="stack">
+    <section class="card" aria-label="Доска объявлений старосты">
+      <div class="head">
+        <h2>Доска объявлений старосты</h2>
+        <button type="button" class="primary small" id="addNoticeBtn">+ Объявление</button>
+      </div>
+      <form class="formgrid" id="noticeForm" hidden>
+        <label>Заголовок<input type="text" id="ntTitle" placeholder="Например: Перенос пары по нейропсихологии" required></label>
+        <label>Категория
+          <select id="ntTag">
+            <option value="general">Оргвопросы</option>
+            <option value="urgent">Важно</option>
+            <option value="schedule">Расписание</option>
+          </select>
+        </label>
+        <label class="full">Текст объявления<textarea id="ntText" placeholder="Подробности для группы: время, аудитория, сроки сдачи ведомостей…" required></textarea></label>
+        <label class="check full"><input type="checkbox" id="ntPin"> Закрепить наверху доски</label>
+        <div class="full head">
+          <button type="submit" class="primary small" id="ntSend">Опубликовать</button>
+          <span class="status" id="ntStatus" role="status"></span>
+        </div>
+      </form>
+      <div class="stack" id="noticeList"></div>
+    </section>
+
     <section class="card" aria-label="Поиск и фильтр">
       <div class="filterbar">
         <input type="search" id="calSearch" placeholder="Поиск по ДЗ, предмету или аудитории…">
@@ -244,6 +276,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     <div class="head">
       <button type="button" class="ghost" id="backBtn">← К расписанию</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="ghost" id="skipToggleBtn">Пропущено</button>
         <button type="button" class="ghost" id="doneToggleBtn">Отметить сделанным</button>
         <button type="button" class="ghost" id="copyHwBtn">Скопировать для чата</button>
       </div>
@@ -304,6 +337,14 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   </main>
 
   <main id="vSub" class="stack" hidden>
+    <section class="card" id="skipSummaryCard" aria-label="Статистика пропусков по предметам">
+      <div class="head">
+        <h2>Пропуски по предметам</h2>
+        <span class="meta" id="skipTotalLabel">Всего пропусков: 0</span>
+      </div>
+      <div class="skip-summary-grid" id="skipSummaryGrid"></div>
+    </section>
+
     <section class="card">
       <div class="head"><h2>Предметы</h2><button type="button" class="ghost" id="addSubBtn">+ Предмет</button></div>
       <form class="formgrid" id="subForm" hidden>
@@ -390,11 +431,22 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id)};
-  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},calQuery:'',calSubj:'',subQuery:''};
-  var db=null, assets=null, user=null, busy={};
+  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',subQuery:''};
+  var db=null, assets=null, busy={};
 
   function el(tag,cls,text){var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n;}
   function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
+
+  function loadLocalNotices(){
+    try{
+      var list=JSON.parse(store('hw-local-notices')||'[]');
+      return Array.isArray(list)?list:[];
+    }catch(e){return [];}
+  }
+  function saveLocalNotices(list){
+    store('hw-local-notices',JSON.stringify(list||[]));
+  }
+
   function loadDone(){try{state.doneMap=JSON.parse(store('hw-done-map')||'{}')||{};}catch(e){state.doneMap={};}}
   function isDone(id){return !!state.doneMap[id]}
   function getDoneIds(){
@@ -414,7 +466,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.doneMap=nextMap;
     store('hw-done-map',JSON.stringify(nextMap));
-    if(persistAccount&¤tAccount){
+    if(persistAccount&&currentAccount){
       currentAccount.doneIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -426,7 +478,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setDoneIdsLocal(list,true);
     renderAll();
-    if(currentAccount&¤tAccount._id&&sb){
+    if(currentAccount&&currentAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{doneIds:list}});
         if(r.error) throw r.error;
@@ -435,7 +487,56 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       }
     }
   }
+
+  function loadSkip(){try{state.skipMap=JSON.parse(store('hw-skip-map')||'{}')||{};}catch(e){state.skipMap={};}}
+  function isSkipped(id){return !!state.skipMap[id]}
+  function getSkipIds(){
+    if(currentAccount&&Array.isArray(currentAccount.skipIds)){
+      return currentAccount.skipIds.slice();
+    }
+    try{
+      var map=JSON.parse(store('hw-skip-map')||'{}')||{};
+      return Object.keys(map).filter(function(k){return !!map[k]});
+    }catch(e){return [];}
+  }
+  function setSkipIdsLocal(ids,persistAccount){
+    var nextMap={};
+    var clean=[];
+    (ids||[]).forEach(function(id){
+      if(id&&!nextMap[id]){nextMap[id]=true;clean.push(id);}
+    });
+    state.skipMap=nextMap;
+    store('hw-skip-map',JSON.stringify(nextMap));
+    if(persistAccount&&currentAccount){
+      currentAccount.skipIds=clean;
+      store('hw-account',JSON.stringify(currentAccount));
+    }
+  }
+  async function toggleSkip(id){
+    var list=getSkipIds();
+    var idx=list.indexOf(id);
+    if(idx===-1) list.push(id);
+    else list.splice(idx,1);
+    setSkipIdsLocal(list,true);
+    renderAll();
+    if(currentAccount&&currentAccount._id&&sb){
+      try{
+        var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{skipIds:list}});
+        if(r.error) throw r.error;
+      }catch(e){
+        banner('Пропуск сохранён локально, но не ушёл в базу: '+((e&&e.message)||''));
+      }
+    }
+  }
+  function skipsForSubject(subjectId){
+    return state.lessons.filter(function(l){
+      return l.subjectId===subjectId && kindOf(l)==='lesson' && isSkipped(l._id);
+    }).length;
+  }
+
   loadDone();
+  loadSkip();
+  state.announcements=loadLocalNotices();
 
   function pad(n){return n<10?'0'+n:''+n}
   function bindTime24(id){
@@ -499,6 +600,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       state.me=currentAccount.login||currentAccount.id||deviceId();
       if(Array.isArray(currentAccount.doneIds)){
         setDoneIdsLocal(currentAccount.doneIds,false);
+      }
+      if(Array.isArray(currentAccount.skipIds)){
+        setSkipIdsLocal(currentAccount.skipIds,false);
       }
       store('hw-author',displayName);
       store('hw-account',JSON.stringify(currentAccount));
@@ -590,7 +694,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         }
         var displayName=fullName||login;
         var initialDone=getDoneIds();
-        var userDoc={login:login,name:displayName,passHash:ph,doneIds:initialDone,createdAt:Date.now()};
+        var initialSkip=getSkipIds();
+        var userDoc={login:login,name:displayName,passHash:ph,doneIds:initialDone,skipIds:initialSkip,createdAt:Date.now()};
         var uid='u_'+login.toLowerCase();
         if(sb){
           var ins=await sb.from('docs').insert({coll:'users',data:userDoc}).select('id').single();
@@ -602,7 +707,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
           localUsers.push(Object.assign({},userDoc,{id:uid}));
           store('hw-local-users',JSON.stringify(localUsers));
         }
-        applyAccount({id:uid,_id:uid,login:login,name:displayName,doneIds:initialDone});
+        applyAccount({id:uid,_id:uid,login:login,name:displayName,doneIds:initialDone,skipIds:initialSkip});
         $('authForm').reset();
         $('authModal').hidden=true;
         banner('Аккаунт @'+login+' создан! Добро пожаловать, '+displayName+'.');
@@ -613,7 +718,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         }
         var uName=existing.name||existing.login||login;
         var existingDone=Array.isArray(existing.doneIds)?existing.doneIds:getDoneIds();
-        applyAccount({id:existing._id||existing.id||('u_'+login.toLowerCase()),_id:existing._id||existing.id,login:existing.login||login,name:uName,doneIds:existingDone});
+        var existingSkip=Array.isArray(existing.skipIds)?existing.skipIds:getSkipIds();
+        applyAccount({id:existing._id||existing.id||('u_'+login.toLowerCase()),_id:existing._id||existing.id,login:existing.login||login,name:uName,doneIds:existingDone,skipIds:existingSkip});
         $('authForm').reset();
         $('authModal').hidden=true;
         banner('Вы вошли как '+uName+' (@'+login+').');
@@ -685,6 +791,156 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function dayWord(n){var a=n%100,b=n%10;if(a>=11&&a<=14) return 'дней';if(b===1) return 'день';if(b>=2&&b<=4) return 'дня';return 'дней'}
   function canDel(d){return state.canEdit||(state.me&&d.createdBy===state.me)}
 
+  var NOTICE_TAG={
+    general:{label:'Оргвопросы',cls:''},
+    urgent:{label:'Важно',cls:'urgent'},
+    schedule:{label:'Расписание',cls:'schedule'}
+  };
+
+  $('addNoticeBtn').addEventListener('click',function(){
+    var f=$('noticeForm');f.hidden=!f.hidden;
+    if(!f.hidden){setSt('ntStatus','');$('ntTitle').focus();}
+  });
+
+  $('noticeForm').addEventListener('submit',async function(ev){
+    ev.preventDefault();if(busy.nt) return;
+    var name=needName('ntStatus');if(!name) return;
+    var title=$('ntTitle').value.trim(),text=$('ntText').value.trim();
+    if(!title||!text) return;
+    busy.nt=true;$('ntSend').disabled=true;setSt('ntStatus','Публикуем…');
+    var doc={
+      title:title,
+      text:text,
+      tag:$('ntTag').value||'general',
+      pinned:!!$('ntPin').checked,
+      authorName:name,
+      createdBy:state.me,
+      createdAt:Date.now()
+    };
+    try{
+      if(db){
+        await db.collection('announcements').add(doc);
+      }else{
+        var localId='n_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        var localDoc=Object.assign({},doc,{_id:localId});
+        var list=loadLocalNotices();
+        list.push(localDoc);
+        saveLocalNotices(list);
+        state.announcements=list;
+        renderNotices();
+      }
+      $('ntTitle').value='';$('ntText').value='';$('ntPin').checked=false;$('ntTag').value='general';
+      $('noticeForm').hidden=true;setSt('ntStatus','');
+      banner('Объявление опубликовано на доске.');
+    }catch(e){
+      setSt('ntStatus',errText(e),true);
+    }
+    busy.nt=false;$('ntSend').disabled=false;
+  });
+
+  async function togglePinNotice(item){
+    var nextPinned=!item.pinned;
+    try{
+      if(db&&item._id&&item._id.indexOf('n_')!==0){
+        await db.collection('announcements').doc(item._id).update({pinned:nextPinned});
+      }else{
+        var list=loadLocalNotices().map(function(x){
+          return x._id===item._id?Object.assign({},x,{pinned:nextPinned}):x;
+        });
+        saveLocalNotices(list);
+        state.announcements=list;
+        renderNotices();
+      }
+    }catch(e){
+      banner('Не удалось обновить закрепление.');
+    }
+  }
+
+  async function removeNotice(item){
+    var key='announcements'+item._id;
+    if(state.confirm!==key){state.confirm=key;renderNotices();return;}
+    state.confirm=null;
+    try{
+      if(db&&item._id&&item._id.indexOf('n_')!==0){
+        await db.collection('announcements').doc(item._id).delete();
+      }else{
+        var list=loadLocalNotices().filter(function(x){return x._id!==item._id});
+        saveLocalNotices(list);
+        state.announcements=list;
+        renderNotices();
+      }
+    }catch(e){
+      banner('Не удалось удалить объявление.');
+    }
+  }
+
+  function renderNotices(){
+    var box=$('noticeList');box.textContent='';
+    var list=state.announcements.slice().sort(function(a,b){
+      var pa=a.pinned?1:0,pb=b.pinned?1:0;
+      if(pa!==pb) return pb-pa;
+      return (b.createdAt||0)-(a.createdAt||0);
+    });
+    if(!list.length){
+      box.appendChild(el('div','meta','Объявлений от старосты пока нет. Нажмите «+ Объявление», чтобы закрепить важную информацию для группы.'));
+      return;
+    }
+    list.forEach(function(n){
+      var boxEl=el('div','notice'+(n.pinned?' pinned':''));
+      var top=el('div','head');
+      var titleEl=el('div','ltitle');
+      if(n.pinned) titleEl.appendChild(el('span','badge-pin','Закреплено'));
+      titleEl.appendChild(document.createTextNode(n.title||'Объявление'));
+      var tagInfo=NOTICE_TAG[n.tag]||NOTICE_TAG.general;
+      titleEl.appendChild(el('span','tag-pill'+(tagInfo.cls?' '+tagInfo.cls:''),tagInfo.label));
+      top.appendChild(titleEl);
+      top.appendChild(el('span','meta','Староста: '+(n.authorName||'Без имени')+(n.createdAt?' · '+fmtStamp(n.createdAt):'')));
+      boxEl.appendChild(top);
+
+      boxEl.appendChild(el('div','pre hwline',n.text||''));
+
+      if(canDel(n)){
+        var acts=el('div','acts');
+        var pinBtn=el('button','ghost',n.pinned?'Открепить':'Закрепить');pinBtn.type='button';
+        pinBtn.addEventListener('click',function(){togglePinNotice(n)});
+        acts.appendChild(pinBtn);
+
+        var key='announcements'+n._id;
+        var delBtn=el('button','ghost'+(state.confirm===key?' warn':''),state.confirm===key?'Точно удалить?':'Удалить');delBtn.type='button';
+        delBtn.addEventListener('click',function(){removeNotice(n)});
+        acts.appendChild(delBtn);
+        boxEl.appendChild(acts);
+      }
+      box.appendChild(boxEl);
+    });
+  }
+
+  function renderSkipSummary(){
+    var grid=$('skipSummaryGrid');grid.textContent='';
+    var sorted=state.subjects.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+    var totalSkips=0;
+    sorted.forEach(function(s){totalSkips+=skipsForSubject(s._id)});
+    $('skipTotalLabel').textContent='Всего пропусков: '+totalSkips;
+
+    if(!sorted.length){
+      grid.appendChild(el('div','meta',state.ready?'Добавьте предметы, чтобы вести счётчик пропусков.':'Загружаем предметы…'));
+      return;
+    }
+
+    sorted.forEach(function(s){
+      var sk=skipsForSubject(s._id);
+      var btn=el('button','skip-row-btn sc'+(s.color%6));btn.type='button';
+      btn.appendChild(el('span',null,s.name));
+      btn.appendChild(el('span','chip-skip',sk+' '+(sk===1?'пропуск':(sk>=2&&sk<=4?'пропуска':'пропусков'))));
+      btn.addEventListener('click',function(){
+        state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;
+        renderSubs();renderLectures();renderMaterials();
+        var det=$('subDetail');if(det&&!det.hidden) det.scrollIntoView({behavior:'smooth',block:'nearest'});
+      });
+      grid.appendChild(btn);
+    });
+  }
+
   function showView(v){
     state.view=v;
     $('vCal').hidden=v!=='cal';$('vLesson').hidden=v!=='lesson';$('vSub').hidden=v!=='sub';
@@ -728,6 +984,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       b.appendChild(el('span','tag'));
       var t=el('span','lbody');
       var ti=el('div','ltitle',sName(l)+' · '+shortDay(l.date)+(l.start?', '+l.start:''));
+      if(isSkipped(l._id)) ti.appendChild(el('span','badge-skip','Пропущено'));
       if(isDone(l._id)) ti.appendChild(el('span','badge-done','Сделано'));
       t.appendChild(ti);
       t.appendChild(el('div','hwline',l.hwText?clip(l.hwText,110):(l.room?'Аудитория '+l.room:'Без описания ДЗ')));
@@ -782,6 +1039,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       b.appendChild(el('span','tag'));
       var t=el('span','lbody');
       var ti=el('div','ltitle',sName(l)+' · '+shortDay(l.date));
+      if(isSkipped(l._id)) ti.appendChild(el('span','badge-skip','Пропущено'));
       if(isDone(l._id)) ti.appendChild(el('span','badge-done','Сделано'));
       t.appendChild(ti);
       t.appendChild(el('div','hwline',clip(l.hwText,110)));
@@ -803,14 +1061,15 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       box.appendChild(e);return;
     }
     list.forEach(function(l){
-      var kc=kcls(l),done=isDone(l._id);
-      var b=el('button','lesson '+scOf(l)+(kc?' '+kc:'')+(done?' is-done':''));b.type='button';
+      var kc=kcls(l),done=isDone(l._id),isLessonKind=kindOf(l)==='lesson',skip=isLessonKind&&isSkipped(l._id);
+      var b=el('button','lesson '+scOf(l)+(kc?' '+kc:'')+(done?' is-done':'')+(skip?' is-skip':''));b.type='button';
       var t=el('span','time',l.start||'');if(l.end) t.appendChild(el('small',null,l.end));
       b.appendChild(t);
       var body=el('span','lbody');
       var tt=el('div','ltitle');
       if(kc) tt.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));
       tt.appendChild(document.createTextNode(sName(l)));
+      if(skip) tt.appendChild(el('span','badge-skip','Пропущено'));
       if(done) tt.appendChild(el('span','badge-done','✓ Сделано'));
       else if(l.hwText) tt.appendChild(el('span','badge-hw','ДЗ'));
       body.appendChild(tt);
@@ -818,6 +1077,16 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var n=state.solutions.filter(function(s){return s.lessonId===l._id}).length;
       body.appendChild(el('div','hwline',kc?(l.hwText?clip(l.hwText,100):'Подробности пока не добавлены'):(l.hwText?'ДЗ: '+clip(l.hwText,100):'Задание пока не добавлено')));
       if(n) body.appendChild(el('div','meta','Решений: '+n));
+      if(isLessonKind){
+        var acts=el('div','acts');
+        var qSkip=el('button','ghost'+(skip?' skip-on':''),skip?'✓ Пропущено':'Пропущено');qSkip.type='button';
+        qSkip.addEventListener('click',function(ev){
+          ev.stopPropagation();
+          toggleSkip(l._id);
+        });
+        acts.appendChild(qSkip);
+        body.appendChild(acts);
+      }
       b.appendChild(body);
       b.addEventListener('click',function(){openLesson(l._id)});
       box.appendChild(b);
@@ -870,6 +1139,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function openLesson(id){state.open=id;state.confirm=null;$('hwForm').hidden=true;$('edForm').hidden=true;setSt('edStatus','');setSt('hwStatus','');setSt('solStatus','');showView('lesson');window.scrollTo(0,0)}
   $('backBtn').addEventListener('click',function(){state.open=null;showView('cal')});
 
+  $('skipToggleBtn').addEventListener('click',function(){
+    if(!state.open) return;
+    toggleSkip(state.open);
+  });
+
   $('doneToggleBtn').addEventListener('click',function(){
     if(!state.open) return;
     toggleDone(state.open);
@@ -896,13 +1170,22 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function renderLesson(){
     var l=lessonById(state.open);
     if(!l){ if(state.view==='lesson'&&state.ready){state.open=null;showView('cal')} return }
+    var isLessonKind=kindOf(l)==='lesson';
+    var skip=isLessonKind&&isSkipped(l._id);
+    var sBtn=$('skipToggleBtn');
+    sBtn.hidden=!isLessonKind;
+    sBtn.textContent=skip?'✓ Пропущено':'Пропущено';
+    sBtn.className='ghost'+(skip?' skip-on':'');
+
     var done=isDone(l._id);
     var dBtn=$('doneToggleBtn');
     dBtn.textContent=done?'✓ Сделано':'Отметить сделанным';
     dBtn.className='ghost'+(done?' done-on':'');
 
     var head=$('lessonHead');var kc=kcls(l);head.className='card striped '+scOf(l)+(kc?' '+kc:'');head.textContent='';
-    var h=el('h2');if(kc) h.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));h.appendChild(document.createTextNode(sName(l)));head.appendChild(h);
+    var h=el('h2');if(kc) h.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));h.appendChild(document.createTextNode(sName(l)));
+    if(skip) h.appendChild(el('span','badge-skip','Пропущено'));
+    head.appendChild(h);
     $('hwTitle').textContent=kc?(kindOf(l)==='exam'?'Что известно об экзамене':'Что известно о зачёте'):'Задание от преподавателя';
     $('solTitle').textContent=kc?'Ответы и материалы':'Решения';
     head.appendChild(el('div','meta',longDay(l.date)+', '+(l.start||'')+(l.end?'–'+l.end:'')+(l.room?' · аудитория '+l.room:'')));
@@ -1093,6 +1376,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     if(!list.length) chips.appendChild(el('div','empty',state.ready?'Предметов пока нет. Добавьте первый или создайте его вместе с занятием.':'Загружаем…'));
     list.forEach(function(s){
       var b=el('button','chip sc'+(s.color%6),s.name);b.type='button';b.setAttribute('aria-pressed',String(s._id===state.subj));
+      var sk=skipsForSubject(s._id);
+      if(sk>0) b.appendChild(el('span','chip-skip','пропусков: '+sk));
       b.addEventListener('click',function(){state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;renderSubs();renderLectures();renderMaterials()});
       chips.appendChild(b);
     });
@@ -1102,7 +1387,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     head.appendChild(el('h2',null,s.name));
     if(s.teacher) head.appendChild(el('div','meta','Преподаватель: '+s.teacher));
     var ls=state.lessons.filter(function(l){return l.subjectId===s._id});var n=ls.filter(function(l){return kindOf(l)==='lesson'}).length;
-    head.appendChild(el('div','meta','Занятий в расписании: '+n));
+    var skCount=skipsForSubject(s._id);
+    head.appendChild(el('div','meta','Занятий в расписании: '+n+' · Пропущено пар: '+skCount));
     ls.filter(function(l){return kindOf(l)!=='lesson'}).sort(function(a,b){return a.date.localeCompare(b.date)}).forEach(function(l){
       var r=el('div','meta');r.appendChild(el('span','kind '+kcls(l),KIND[kindOf(l)]));r.appendChild(document.createTextNode(longDay(l.date)+(l.start?', '+l.start:'')));head.appendChild(r);
     });
@@ -1210,9 +1496,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   }
 
   function renderAll(){
-    renderCalFilterOptions();renderCalSearch();renderRecent();renderExams();renderCal();renderDay();renderSubjectSelect();
+    renderNotices();renderCalFilterOptions();renderCalSearch();renderRecent();renderExams();renderCal();renderDay();renderSubjectSelect();
     if(state.view==='lesson') renderLesson();
-    renderSubs();renderSubSearch();renderLectures();renderMaterials();
+    renderSkipSummary();renderSubs();renderSubSearch();renderLectures();renderMaterials();
   }
 
   var cfg=window.APP_CONFIG||{};
@@ -1220,7 +1506,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function fileUrl(path){return sb?sb.storage.from('files').getPublicUrl(path).data.publicUrl:'#'}
   function deviceId(){var v=store('hw-device');if(!v){v='d_'+Math.random().toString(36).slice(2)+Date.now().toString(36);store('hw-device',v)}return v}
   function wrapErr(e){return {code:(e&&e.code)||'db_error',message:(e&&e.message)||String(e)}}
-  var COLLS=['subjects','lessons','solutions','lectures','materials'];
+  var COLLS=['subjects','lessons','solutions','lectures','materials','announcements'];
   var refreshTimer=null;
   function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(function(){refresh().catch(function(){})},350)}
 
@@ -1267,7 +1553,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     COLLS.forEach(function(c){state[c]=[]});
     var matchedAcc=null;
     rows.forEach(function(r){
-      if(r.coll==='users'&¤tAccount){
+      if(r.coll==='users'&&currentAccount){
         var uLogin=((r.data&&r.data.login)||'').toLowerCase();
         var cLogin=(currentAccount.login||'').toLowerCase();
         if((currentAccount._id&&r.id===currentAccount._id)||(cLogin&&uLogin===cLogin)){
@@ -1278,10 +1564,15 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       if(!state[r.coll]) return;
       var d=Object.assign({},r.data);d._id=r.id;state[r.coll].push(d);
     });
+    if(!state.announcements.length){
+      var localN=loadLocalNotices();
+      if(localN.length) state.announcements=localN;
+    }
     if(matchedAcc){
       currentAccount=Object.assign({},currentAccount,matchedAcc);
       store('hw-account',JSON.stringify(currentAccount));
       setDoneIdsLocal(Array.isArray(matchedAcc.doneIds)?matchedAcc.doneIds:[],false);
+      setSkipIdsLocal(Array.isArray(matchedAcc.skipIds)?matchedAcc.skipIds:[],false);
     }
   }
   async function refresh(){
@@ -1321,11 +1612,5 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     }catch(e){}
     setInterval(function(){refresh().catch(function(){})},30000);
   })();
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js').catch(function(){});
-    });
-  }
 })();
 </script>
