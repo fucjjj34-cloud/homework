@@ -358,6 +358,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         <div class="full head"><button class="primary small" type="submit">Добавить предмет</button><span class="status" id="subStatus" role="status"></span></div>
       </form>
       <div class="chips" id="subChips"></div>
+      <label class="check"><input type="checkbox" id="showArchivedSubs"> Показывать архивные предметы</label>
       <input type="search" id="subSearch" placeholder="Поиск по лекциям, заметкам и билетам…">
     </section>
 
@@ -436,7 +437,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id)};
-  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',subQuery:''};
+  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',subQuery:'',showArchived:false};
   var db=null, assets=null, busy={};
 
   function el(tag,cls,text){var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n;}
@@ -471,7 +472,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.doneMap=nextMap;
     store('hw-done-map',JSON.stringify(nextMap));
-    if(persistAccount&&currentAccount){
+    if(persistAccount&¤tAccount){
       currentAccount.doneIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -483,7 +484,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setDoneIdsLocal(list,true);
     renderAll();
-    if(currentAccount&&currentAccount._id&&sb){
+    if(currentAccount&¤tAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{doneIds:list}});
         if(r.error) throw r.error;
@@ -512,7 +513,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.skipMap=nextMap;
     store('hw-skip-map',JSON.stringify(nextMap));
-    if(persistAccount&&currentAccount){
+    if(persistAccount&¤tAccount){
       currentAccount.skipIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -524,7 +525,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setSkipIdsLocal(list,true);
     renderAll();
-    if(currentAccount&&currentAccount._id&&sb){
+    if(currentAccount&¤tAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{skipIds:list}});
         if(r.error) throw r.error;
@@ -537,6 +538,22 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     return state.lessons.filter(function(l){
       return l.subjectId===subjectId && kindOf(l)==='lesson' && isSkipped(l._id);
     }).length;
+  }
+
+  function isArchivedSubj(s){return !!(s&&s.archived)}
+  function activeSubjects(){return state.subjects.filter(function(s){return !isArchivedSubj(s)})}
+  function isLessonArchived(l){var s=subj(l.subjectId);return !!(s&&s.archived)}
+  function collectSubjectFilesAndDocs(subjectId){
+    var lessonIds={};
+    state.lessons.forEach(function(l){if(l.subjectId===subjectId) lessonIds[l._id]=true});
+    var lecs=state.lectures.filter(function(x){return x.subjectId===subjectId});
+    var mats=state.materials.filter(function(x){return x.subjectId===subjectId});
+    var sols=state.solutions.filter(function(s){return lessonIds[s.lessonId]});
+    var fileIds=[], seen={};
+    lecs.concat(mats).concat(sols).forEach(function(item){
+      if(item.fileId&&!seen[item.fileId]){seen[item.fileId]=true;fileIds.push(item.fileId)}
+    });
+    return {fileIds:fileIds,lecs:lecs,mats:mats,sols:sols};
   }
 
   loadDone();
@@ -922,7 +939,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 
   function renderSkipSummary(){
     var grid=$('skipSummaryGrid');grid.textContent='';
-    var sorted=state.subjects.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+    var sorted=activeSubjects().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
     var totalSkips=0;
     sorted.forEach(function(s){totalSkips+=skipsForSubject(s._id)});
     $('skipTotalLabel').textContent='Всего пропусков: '+totalSkips;
@@ -961,10 +978,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function renderCalFilterOptions(){
     var sel=$('calSubFilter'),old=sel.value;sel.textContent='';
     var all=el('option',null,'Все предметы');all.value='';sel.appendChild(all);
-    state.subjects.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){
+    activeSubjects().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){
       var o=el('option',null,s.name);o.value=s._id;sel.appendChild(o);
     });
     if(old&&Array.prototype.some.call(sel.options,function(o){return o.value===old})) sel.value=old;
+    else sel.value='';
     state.calSubj=sel.value;
   }
 
@@ -974,7 +992,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     if(!q){box.hidden=true;return;}
     box.hidden=false;
     var matches=state.lessons.filter(function(l){
-      if(sf&&l.subjectId!==sf) return false;
+      if(sf){if(l.subjectId!==sf) return false;}
+      else if(isLessonArchived(l)) return false;
       var solsText=state.solutions.filter(function(s){return s.lessonId===l._id}).map(function(s){return (s.note||'')+' '+(s.fileName||'')}).join(' ');
       var hay=(sName(l)+' '+(l.room||'')+' '+(l.hwText||'')+' '+solsText).toLowerCase();
       return hay.indexOf(q)!==-1;
@@ -1009,7 +1028,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var m=state.month,y=m.getFullYear(),mo=m.getMonth();
     $('monthTitle').textContent=cap(m.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}));
     var sf=state.calSubj;
-    var by={};state.lessons.forEach(function(l){if(sf&&l.subjectId!==sf) return;(by[l.date]=by[l.date]||[]).push(l)});
+    var by={};state.lessons.forEach(function(l){
+      if(sf){if(l.subjectId!==sf) return;}
+      else if(isLessonArchived(l)) return;
+      (by[l.date]=by[l.date]||[]).push(l);
+    });
     var grid=$('grid');grid.textContent='';
     var lead=(new Date(y,mo,1).getDay()+6)%7,days=new Date(y,mo+1,0).getDate(),today=ymd(new Date());
     for(var i=0;i<lead;i++) grid.appendChild(el('span','cell blank'));
@@ -1036,7 +1059,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   }
 
   function renderRecent(){
-    var list=state.lessons.filter(function(l){return l.hwText}).sort(function(a,b){return (b.date+(b.start||'')).localeCompare(a.date+(a.start||''))}).slice(0,4);
+    var list=state.lessons.filter(function(l){return l.hwText&&!isLessonArchived(l)}).sort(function(a,b){return (b.date+(b.start||'')).localeCompare(a.date+(a.start||''))}).slice(0,4);
     $('recentCard').hidden=!list.length;
     var box=$('recent');box.textContent='';
     list.forEach(function(l){
@@ -1058,7 +1081,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     $('dayTitle').textContent=longDay(state.sel);
     var box=$('dayList');box.textContent='';
     var sf=state.calSubj;
-    var list=state.lessons.filter(function(l){return l.date===state.sel&&(!sf||l.subjectId===sf)}).sort(function(a,b){return (a.start||'').localeCompare(b.start||'')});
+    var list=state.lessons.filter(function(l){
+      if(l.date!==state.sel) return false;
+      if(sf) return l.subjectId===sf;
+      return !isLessonArchived(l);
+    }).sort(function(a,b){return (a.start||'').localeCompare(b.start||'')});
     if(!list.length){
       var e=el('div','empty');
       e.appendChild(el('b',null,state.ready?'В этот день занятий нет':'Загружаем расписание…'));
@@ -1104,7 +1131,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   });
   function renderSubjectSelect(){
     var sel=$('lsSubject'),old=sel.value;sel.textContent='';
-    state.subjects.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){var o=el('option',null,s.name);o.value=s._id;sel.appendChild(o)});
+    activeSubjects().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){var o=el('option',null,s.name);o.value=s._id;sel.appendChild(o)});
     var n=el('option',null,'+ Новый предмет…');n.value='__new';sel.appendChild(n);
     if(old&&Array.prototype.some.call(sel.options,function(o){return o.value===old})) sel.value=old;
     $('lsNewWrap').hidden=sel.value!=='__new';
@@ -1124,7 +1151,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         var nn=$('lsNew').value.trim();
         if(!nn){setSt('lsStatus','Впишите название предмета.',true);busy.ls=false;$('lsSend').disabled=false;return}
         scol=state.subjects.length%6;sname=nn;
-        var ref=await db.collection('subjects').add({name:nn,teacher:'',color:scol,createdBy:state.me,createdAt:Date.now()});
+        var ref=await db.collection('subjects').add({name:nn,teacher:'',color:scol,archived:false,createdBy:state.me,createdAt:Date.now()});
         sid=ref.id;
       }else{var s=subj(sid);sname=s?s.name:'Предмет';scol=s?s.color:0}
       var kind=$('lsKind').value;var weeks=(kind==='lesson'&&$('lsRepeat').checked)?Math.max(1,Math.min(20,parseInt($('lsWeeks').value,10)||1)):1;
@@ -1330,11 +1357,13 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var hits=[];
     state.lectures.forEach(function(x){
       var s=subj(x.subjectId);
+      if(s&&isArchivedSubj(s)&&!state.showArchived) return;
       var hay=((s?s.name:'')+' '+(x.title||'')+' '+(x.note||'')+' '+(x.fileName||'')).toLowerCase();
       if(hay.indexOf(q)!==-1) hits.push({kind:'Лекция',subId:x.subjectId,subName:s?s.name:'Предмет',color:s?s.color:0,title:x.title,meta:(x.lectureDate?shortDay(x.lectureDate)+' · ':'')+(x.note?clip(x.note,90):(x.fileName||''))});
     });
     state.materials.forEach(function(x){
       var s=subj(x.subjectId);
+      if(s&&isArchivedSubj(s)&&!state.showArchived) return;
       var hay=((s?s.name:'')+' '+(x.title||'')+' '+(x.note||'')+' '+(x.fileName||'')).toLowerCase();
       if(hay.indexOf(q)!==-1) hits.push({kind:x.kind==='credit'?'Зачёт':'Экзамен',subId:x.subjectId,subName:s?s.name:'Предмет',color:s?s.color:0,title:x.title,meta:x.note?clip(x.note,90):(x.fileName||'')});
     });
@@ -1361,6 +1390,53 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     box.appendChild(card);
   }
 
+  $('showArchivedSubs').addEventListener('change',function(){
+    state.showArchived=!!$('showArchivedSubs').checked;
+    renderSubs();
+    renderSubSearch();
+  });
+
+  async function setArchivedSubj(s,archived,purgeFiles){
+    if(!db||!s) return;
+    var key='archiveSub'+s._id;
+    if(archived&&purgeFiles&&state.confirm!==key){
+      state.confirm=key;
+      renderSubs();
+      return;
+    }
+    state.confirm=null;
+    try{
+      var removedFiles=0;
+      if(archived&&purgeFiles){
+        var bundle=collectSubjectFilesAndDocs(s._id);
+        for(var i=0;i<bundle.fileIds.length;i++){
+          if(assets){
+            try{await assets.delete(bundle.fileIds[i]);removedFiles++;}catch(e){}
+          }
+        }
+        for(var a=0;a<bundle.sols.length;a++){
+          await db.collection('solutions').doc(bundle.sols[a]._id).delete();
+        }
+        for(var b=0;b<bundle.lecs.length;b++){
+          await db.collection('lectures').doc(bundle.lecs[b]._id).delete();
+        }
+        for(var c=0;c<bundle.mats.length;c++){
+          await db.collection('materials').doc(bundle.mats[c]._id).delete();
+        }
+      }
+      await db.collection('subjects').doc(s._id).update({archived:!!archived});
+      if(archived&&!state.showArchived){
+        state.subj=null;
+      }
+      banner(archived
+        ?('Предмет «'+s.name+'» убран в архив'+(purgeFiles?', удалено файлов: '+removedFiles+'.':'.'))
+        :('Предмет «'+s.name+'» возвращён из архива.')
+      );
+    }catch(e){
+      banner(errText(e));
+    }
+  }
+
   $('addSubBtn').addEventListener('click',function(){var f=$('subForm');f.hidden=!f.hidden;setSt('subStatus','')});
   $('subForm').addEventListener('submit',async function(ev){
     ev.preventDefault();if(busy.sub||!db) return;
@@ -1368,7 +1444,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var nn=$('subName').value.trim();if(!nn) return;
     busy.sub=true;setSt('subStatus','Сохраняем…');
     try{
-      var ref=await db.collection('subjects').add({name:nn,teacher:$('subTeacher').value.trim(),color:state.subjects.length%6,createdBy:state.me,createdAt:Date.now()});
+      var ref=await db.collection('subjects').add({name:nn,teacher:$('subTeacher').value.trim(),color:state.subjects.length%6,archived:false,createdBy:state.me,createdAt:Date.now()});
       state.subj=ref.id;$('subName').value='';$('subTeacher').value='';$('subForm').hidden=true;setSt('subStatus','');
     }catch(e){setSt('subStatus',errText(e),true)}
     busy.sub=false;
@@ -1376,11 +1452,14 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 
   function renderSubs(){
     var chips=$('subChips');chips.textContent='';
-    var list=state.subjects.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+    var visibleSubs=state.showArchived?state.subjects:activeSubjects();
+    var list=visibleSubs.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
     if(state.subj&&!subj(state.subj)&&state.ready) state.subj=null;
     if(!list.length) chips.appendChild(el('div','empty',state.ready?'Предметов пока нет. Добавьте первый или создайте его вместе с занятием.':'Загружаем…'));
     list.forEach(function(s){
-      var b=el('button','chip sc'+(s.color%6),s.name);b.type='button';b.setAttribute('aria-pressed',String(s._id===state.subj));
+      var label=s.name+(isArchivedSubj(s)?' (в архиве)':'');
+      var b=el('button','chip sc'+(s.color%6),label);b.type='button';b.setAttribute('aria-pressed',String(s._id===state.subj));
+      if(isArchivedSubj(s)) b.style.opacity='.68';
       var sk=skipsForSubject(s._id);
       if(sk>0) b.appendChild(el('span','chip-skip','пропусков: '+sk));
       b.addEventListener('click',function(){state.subj=s._id;state.confirm=null;$('lecForm').hidden=true;$('matForm').hidden=true;renderSubs();renderLectures();renderMaterials()});
@@ -1389,19 +1468,44 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     var s=subj(state.subj);$('subDetail').hidden=!s;
     if(!s) return;
     var head=$('subHead');head.className='card striped sc'+(s.color%6);head.textContent='';
-    head.appendChild(el('h2',null,s.name));
+    head.appendChild(el('h2',null,s.name+(isArchivedSubj(s)?' · В архиве':'')));
     if(s.teacher) head.appendChild(el('div','meta','Преподаватель: '+s.teacher));
     var ls=state.lessons.filter(function(l){return l.subjectId===s._id});var n=ls.filter(function(l){return kindOf(l)==='lesson'}).length;
     var skCount=skipsForSubject(s._id);
-    head.appendChild(el('div','meta','Занятий в расписании: '+n+' · Пропущено пар: '+skCount));
+    var bundle=collectSubjectFilesAndDocs(s._id);
+    head.appendChild(el('div','meta','Занятий в расписании: '+n+' · Пропущено пар: '+skCount+' · Файлов: '+bundle.fileIds.length));
     ls.filter(function(l){return kindOf(l)!=='lesson'}).sort(function(a,b){return a.date.localeCompare(b.date)}).forEach(function(l){
       var r=el('div','meta');r.appendChild(el('span','kind '+kcls(l),KIND[kindOf(l)]));r.appendChild(document.createTextNode(longDay(l.date)+(l.start?', '+l.start:'')));head.appendChild(r);
     });
-    if(state.canEdit){
-      var key='subjects'+s._id,d=el('button','ghost'+(state.confirm===key?' warn':''),state.confirm===key?'Точно удалить предмет?':'Удалить предмет');d.type='button';
-      d.addEventListener('click',function(){delDoc('subjects',s).then(function(){if(!subj(s._id)) state.subj=null})});
-      head.appendChild(d);
+
+    var acts=el('div','acts');
+    if(!isArchivedSubj(s)){
+      var purgeChk=el('input');purgeChk.type='checkbox';purgeChk.id='purgeSubFilesChk';
+      var purgeLbl=el('label','check');purgeLbl.appendChild(purgeChk);
+      purgeLbl.appendChild(document.createTextNode('Удалить файлы и материалы из хранилища'));
+      acts.appendChild(purgeLbl);
+
+      var key='archiveSub'+s._id;
+      var archBtn=el('button','ghost'+(state.confirm===key?' warn':''),
+        state.confirm===key?'Подтвердить: в архив и удалить файлы?':'В архив');
+      archBtn.type='button';
+      archBtn.addEventListener('click',function(){
+        setArchivedSubj(s,true,!!purgeChk.checked);
+      });
+      acts.appendChild(archBtn);
+    }else{
+      var unarchBtn=el('button','ghost','Вернуть из архива');
+      unarchBtn.type='button';
+      unarchBtn.addEventListener('click',function(){setArchivedSubj(s,false,false)});
+      acts.appendChild(unarchBtn);
     }
+
+    if(state.canEdit){
+      var dKey='subjects'+s._id,d=el('button','ghost'+(state.confirm===dKey?' warn':''),state.confirm===dKey?'Точно удалить предмет?':'Удалить предмет');d.type='button';
+      d.addEventListener('click',function(){delDoc('subjects',s).then(function(){if(!subj(s._id)) state.subj=null})});
+      acts.appendChild(d);
+    }
+    head.appendChild(acts);
   }
 
   $('addLecBtn').addEventListener('click',function(){var f=$('lecForm');f.hidden=!f.hidden;if(!f.hidden){if(!$('lecDate').value)$('lecDate').value=ymd(new Date());setSt('lecStatus','')}});
@@ -1445,7 +1549,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 
   function renderExams(){
     var today=ymd(new Date());
-    var list=state.lessons.filter(function(l){return kindOf(l)!=='lesson'&&l.date>=today}).sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))}).slice(0,6);
+    var list=state.lessons.filter(function(l){return kindOf(l)!=='lesson'&&l.date>=today&&!isLessonArchived(l)}).sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))}).slice(0,6);
     $('examCard').hidden=!list.length;
     var box=$('examList');box.textContent='';
     list.forEach(function(l){
@@ -1558,7 +1662,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     COLLS.forEach(function(c){state[c]=[]});
     var matchedAcc=null;
     rows.forEach(function(r){
-      if(r.coll==='users'&&currentAccount){
+      if(r.coll==='users'&¤tAccount){
         var uLogin=((r.data&&r.data.login)||'').toLowerCase();
         var cLogin=(currentAccount.login||'').toLowerCase();
         if((currentAccount._id&&r.id===currentAccount._id)||(cLogin&&uLogin===cLogin)){
