@@ -471,7 +471,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.doneMap=nextMap;
     store('hw-done-map',JSON.stringify(nextMap));
-    if(persistAccount&¤tAccount){
+    if(persistAccount&&tAccount){
       currentAccount.doneIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
