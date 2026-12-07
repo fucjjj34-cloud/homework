@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Домашка группы</title>
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
 <style>
 /* Layout: одна колонка. Вкладки «Расписание» (календарь месяца, занятия дня, страница занятия с ДЗ и решениями) и «Предметы и лекции». */
@@ -121,7 +125,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .cal-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);padding-top:4px;border-top:1px solid var(--line)}
 .cal-legend span{display:inline-flex;align-items:center;gap:5px}
 .cal-legend i{display:inline-block;width:7px;height:7px;border-radius:50%}
-/* Лайтбокс для предпросмотра картинок и PDF */
 .lightbox{position:fixed;inset:0;z-index:999;background:rgba(10,16,24,.82);display:flex;flex-direction:column;padding:16px}
 .lb-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;padding-bottom:12px}
 .lb-title{font-size:.9rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -176,7 +179,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     <button type="button" id="tabSub" aria-pressed="false">Предметы и лекции</button>
   </nav>
 
-  <!-- РАСПИСАНИЕ -->
   <main id="vCal" class="stack">
     <section class="card" aria-label="Поиск и фильтр">
       <div class="filterbar">
@@ -238,7 +240,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     <div class="stack" id="dayList" aria-live="polite"></div>
   </main>
 
-  <!-- СТРАНИЦА ЗАНЯТИЯ -->
   <main id="vLesson" class="stack" hidden>
     <div class="head">
       <button type="button" class="ghost" id="backBtn">← К расписанию</button>
@@ -302,7 +303,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     </div>
   </main>
 
-  <!-- ПРЕДМЕТЫ И ЛЕКЦИИ -->
   <main id="vSub" class="stack" hidden>
     <section class="card">
       <div class="head"><h2>Предметы</h2><button type="button" class="ghost" id="addSubBtn">+ Предмет</button></div>
@@ -348,7 +348,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   </main>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО ВХОДА И РЕГИСТРАЦИИ ПО ЛОГИНУ -->
 <div class="modal-backdrop" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
   <div class="modal-card">
     <div class="head">
@@ -361,10 +360,10 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     </div>
     <form class="stack" id="authForm">
       <label id="authNameWrap" hidden>Как вас подписывать (необязательно)
-        <input type="text" id="authFullName" autocomplete="name" placeholder="Например, user 123">
+        <input type="text" id="authFullName" autocomplete="name" placeholder="Например, Карина Ч.">
       </label>
       <label>Логин
-        <input type="text" id="authLoginInput" autocomplete="username" placeholder="Например, user_123" pattern="[A-Za-z0-9_.-]{3,32}" title="Латиница, цифры, точки, дефис или подчёркивание (3–32 символа)" required>
+        <input type="text" id="authLoginInput" autocomplete="username" placeholder="Например, karina_2006" pattern="[A-Za-z0-9_.-]{3,32}" title="Латиница, цифры, точки, дефис или подчёркивание (3–32 символа)" required>
       </label>
       <label>Пароль
         <input type="password" id="authPassInput" autocomplete="current-password" placeholder="Минимум 4 символа" minlength="4" required>
@@ -377,7 +376,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   </div>
 </div>
 
-<!-- ЛАЙТБОКС -->
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true">
   <div class="lb-bar">
     <span class="lb-title" id="lbTitle"></span>
@@ -399,11 +397,43 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function store(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}}
   function loadDone(){try{state.doneMap=JSON.parse(store('hw-done-map')||'{}')||{};}catch(e){state.doneMap={};}}
   function isDone(id){return !!state.doneMap[id]}
-  function toggleDone(id){
-    if(state.doneMap[id]) delete state.doneMap[id];
-    else state.doneMap[id]=Date.now();
-    store('hw-done-map',JSON.stringify(state.doneMap));
+  function getDoneIds(){
+    if(currentAccount&&Array.isArray(currentAccount.doneIds)){
+      return currentAccount.doneIds.slice();
+    }
+    try{
+      var map=JSON.parse(store('hw-done-map')||'{}')||{};
+      return Object.keys(map).filter(function(k){return !!map[k]});
+    }catch(e){return [];}
+  }
+  function setDoneIdsLocal(ids,persistAccount){
+    var nextMap={};
+    var clean=[];
+    (ids||[]).forEach(function(id){
+      if(id&&!nextMap[id]){nextMap[id]=true;clean.push(id);}
+    });
+    state.doneMap=nextMap;
+    store('hw-done-map',JSON.stringify(nextMap));
+    if(persistAccount&¤tAccount){
+      currentAccount.doneIds=clean;
+      store('hw-account',JSON.stringify(currentAccount));
+    }
+  }
+  async function toggleDone(id){
+    var list=getDoneIds();
+    var idx=list.indexOf(id);
+    if(idx===-1) list.push(id);
+    else list.splice(idx,1);
+    setDoneIdsLocal(list,true);
     renderAll();
+    if(currentAccount&¤tAccount._id&&sb){
+      try{
+        var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{doneIds:list}});
+        if(r.error) throw r.error;
+      }catch(e){
+        banner('Отметка сохранена локально, но не ушла в базу: '+((e&&e.message)||''));
+      }
+    }
   }
   loadDone();
 
@@ -436,7 +466,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   var bannerT=null;
   function banner(t){var b=$('banner');b.textContent=t;b.hidden=!t;clearTimeout(bannerT);if(t)bannerT=setTimeout(function(){b.hidden=true},8000)}
 
-  var TYPES={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',txt:'text/plain',md:'text/markdown',csv:'text/csv',json:'application/json'};
   var ERR={too_large:'Файл больше 50 МБ.',unsupported_type:'Такой тип файла не поддерживается. Сохраните как PDF или фото.',
     quota_or_state:'Хранилище страницы заполнено. Попросите владельца удалить старое.',rate_limited:'Слишком часто. Подождите минуту.',
     not_granted:'Нет доступа на запись или загрузку на этой странице.',capability_disabled:'Загрузка файлов здесь недоступна.'};
@@ -448,7 +477,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       unavailable:'Хранилище временно недоступно, повторите через минуту.',quota_exceeded:'Хранилище страницы заполнено.',resource_exhausted:'Слишком много запросов, подождите минуту.'};
     return (m[c]||'Не получилось сохранить.')+(c?' (код: '+c+')':'')+(e&&e.message?' '+String(e.message).slice(0,160):'');
   }
-
   var authMode='login', currentAccount=null;
 
   async function hashPass(login, pass){
@@ -469,6 +497,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       var displayName=(currentAccount.name||currentAccount.login||'Студент').trim();
       $('me').value=displayName;
       state.me=currentAccount.login||currentAccount.id||deviceId();
+      if(Array.isArray(currentAccount.doneIds)){
+        setDoneIdsLocal(currentAccount.doneIds,false);
+      }
       store('hw-author',displayName);
       store('hw-account',JSON.stringify(currentAccount));
       $('authName').textContent=displayName;
@@ -520,7 +551,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       for(var i=0;i<r.data.length;i++){
         var d=r.data[i].data||{};
         if((d.login||'').toLowerCase()===low){
-          return Object.assign({},d,{_id:r.data[i].id});
+          return Object.assign({},d,{_id:r.data[i].id,id:r.data[i].id});
         }
       }
       return null;
@@ -558,7 +589,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
           $('authSubmitBtn').disabled=false;return;
         }
         var displayName=fullName||login;
-        var userDoc={login:login,name:displayName,passHash:ph,createdAt:Date.now()};
+        var initialDone=getDoneIds();
+        var userDoc={login:login,name:displayName,passHash:ph,doneIds:initialDone,createdAt:Date.now()};
         var uid='u_'+login.toLowerCase();
         if(sb){
           var ins=await sb.from('docs').insert({coll:'users',data:userDoc}).select('id').single();
@@ -570,7 +602,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
           localUsers.push(Object.assign({},userDoc,{id:uid}));
           store('hw-local-users',JSON.stringify(localUsers));
         }
-        applyAccount({id:uid,login:login,name:displayName});
+        applyAccount({id:uid,_id:uid,login:login,name:displayName,doneIds:initialDone});
         $('authForm').reset();
         $('authModal').hidden=true;
         banner('Аккаунт @'+login+' создан! Добро пожаловать, '+displayName+'.');
@@ -580,7 +612,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
           $('authSubmitBtn').disabled=false;return;
         }
         var uName=existing.name||existing.login||login;
-        applyAccount({id:existing._id||existing.id||('u_'+login.toLowerCase()),login:existing.login||login,name:uName});
+        var existingDone=Array.isArray(existing.doneIds)?existing.doneIds:getDoneIds();
+        applyAccount({id:existing._id||existing.id||('u_'+login.toLowerCase()),_id:existing._id||existing.id,login:existing.login||login,name:uName,doneIds:existingDone});
         $('authForm').reset();
         $('authModal').hidden=true;
         banner('Вы вошли как '+uName+' (@'+login+').');
@@ -608,7 +641,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     return {fileId:up.id,fileName:file.name,contentType:up.contentType,size:up.sizeBytes};
   }
 
-  /* ---------- лайтбокс предпросмотра ---------- */
   function isPreviewable(d){
     var ct=(d.contentType||'').toLowerCase(),fn=(d.fileName||'').toLowerCase();
     if(ct.indexOf('image/')===0 || ct==='application/pdf') return true;
@@ -653,7 +685,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function dayWord(n){var a=n%100,b=n%10;if(a>=11&&a<=14) return 'дней';if(b===1) return 'день';if(b>=2&&b<=4) return 'дня';return 'дней'}
   function canDel(d){return state.canEdit||(state.me&&d.createdBy===state.me)}
 
-  /* ---------- показ вкладок ---------- */
   function showView(v){
     state.view=v;
     $('vCal').hidden=v!=='cal';$('vLesson').hidden=v!=='lesson';$('vSub').hidden=v!=='sub';
@@ -663,7 +694,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   $('tabCal').addEventListener('click',function(){state.open=null;showView('cal')});
   $('tabSub').addEventListener('click',function(){showView('sub')});
 
-  /* ---------- поиск и фильтр в расписании ---------- */
   $('calSearch').addEventListener('input',function(){state.calQuery=$('calSearch').value.trim().toLowerCase();renderCalSearch()});
   $('calSubFilter').addEventListener('change',function(){state.calSubj=$('calSubFilter').value;renderCal();renderDay();renderCalSearch()});
 
@@ -707,7 +737,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
   }
 
-  /* ---------- календарь ---------- */
   ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(n){$('dow').appendChild(el('span',null,n))});
   var now=new Date();state.sel=ymd(now);state.month=new Date(now.getFullYear(),now.getMonth(),1);
   $('prev').addEventListener('click',function(){state.month=new Date(state.month.getFullYear(),state.month.getMonth()-1,1);renderCal()});
@@ -795,7 +824,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
   }
 
-  /* ---------- добавление занятия ---------- */
   $('addLessonBtn').addEventListener('click',function(){
     var f=$('lessonForm');f.hidden=!f.hidden;
     if(!f.hidden){$('lsDate').value=state.sel;setSt('lsStatus','')}
@@ -838,7 +866,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     busy.ls=false;$('lsSend').disabled=false;
   });
 
-  /* ---------- страница занятия ---------- */
   function seriesOf(l){return l.seriesId?state.lessons.filter(function(x){return x.seriesId===l.seriesId}):[l]}
   function openLesson(id){state.open=id;state.confirm=null;$('hwForm').hidden=true;$('edForm').hidden=true;setSt('edStatus','');setSt('hwStatus','');setSt('solStatus','');showView('lesson');window.scrollTo(0,0)}
   $('backBtn').addEventListener('click',function(){state.open=null;showView('cal')});
@@ -1004,7 +1031,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     }catch(e){banner('Не удалось удалить.')}
   }
 
-  /* ---------- предметы, лекции и глобальный поиск по ним ---------- */
   $('subSearch').addEventListener('input',function(){state.subQuery=$('subSearch').value.trim().toLowerCase();renderSubSearch()});
 
   function renderSubSearch(){
@@ -1189,7 +1215,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     renderSubs();renderSubSearch();renderLectures();renderMaterials();
   }
 
-  /* ---------- подключение к Supabase ---------- */
   var cfg=window.APP_CONFIG||{};
   var sb=null;
   function fileUrl(path){return sb?sb.storage.from('files').getPublicUrl(path).data.publicUrl:'#'}
@@ -1240,10 +1265,24 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 
   function ingest(rows){
     COLLS.forEach(function(c){state[c]=[]});
+    var matchedAcc=null;
     rows.forEach(function(r){
+      if(r.coll==='users'&¤tAccount){
+        var uLogin=((r.data&&r.data.login)||'').toLowerCase();
+        var cLogin=(currentAccount.login||'').toLowerCase();
+        if((currentAccount._id&&r.id===currentAccount._id)||(cLogin&&uLogin===cLogin)){
+          matchedAcc=Object.assign({},r.data,{id:r.id,_id:r.id});
+        }
+        return;
+      }
       if(!state[r.coll]) return;
       var d=Object.assign({},r.data);d._id=r.id;state[r.coll].push(d);
     });
+    if(matchedAcc){
+      currentAccount=Object.assign({},currentAccount,matchedAcc);
+      store('hw-account',JSON.stringify(currentAccount));
+      setDoneIdsLocal(Array.isArray(matchedAcc.doneIds)?matchedAcc.doneIds:[],false);
+    }
   }
   async function refresh(){
     var rows=[],from=0;
@@ -1258,7 +1297,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   }
   function stickyBanner(t){var b=$('banner');clearTimeout(bannerT);b.textContent=t;b.hidden=false}
 
-  /* ---------- запуск ---------- */
   var savedAcc=null;
   try{savedAcc=JSON.parse(store('hw-account')||'null');}catch(e){savedAcc=null;}
   var saved=store('hw-author');if(saved&&!savedAcc) $('me').value=saved;
@@ -1272,6 +1310,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     }
     if(!window.supabase){state.ready=true;renderAll();stickyBanner('Не загрузилась библиотека Supabase. Проверьте интернет и обновите страницу.');return}
     sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
+
     db=makeDb();assets=assetsAdapter;
     try{await refresh()}catch(e){
       state.ready=true;renderAll();
@@ -1282,5 +1321,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     }catch(e){}
     setInterval(function(){refresh().catch(function(){})},30000);
   })();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
 })();
 </script>
