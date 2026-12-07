@@ -2106,9 +2106,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   }
   function downloadIcs(list,filename){
     if(!list.length){banner('Нет событий для экспорта.');return}
-    var body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Homework group//RU','CALSCALE:GREGORIAN','X-WR-CALNAME:Домашка группы'].concat(list.map(icsEvent)).concat(['END:VCALENDAR']).join('
-')+'
-';
+    var body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Homework group//RU','CALSCALE:GREGORIAN','X-WR-CALNAME:Домашка группы'].concat(list.map(icsEvent)).concat(['END:VCALENDAR']).join('\r\n')+'\r\n';
     var blob=new Blob([body],{type:'text/calendar;charset=utf-8'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();
