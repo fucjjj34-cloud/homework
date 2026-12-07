@@ -165,12 +165,23 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .modal-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
 .modal-tabs button{background:transparent;color:var(--muted);padding:7px 10px;font-size:.88rem}
 .modal-tabs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+  .layout{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.sidenav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px}
+.sidenav button{background:transparent;color:var(--muted);padding:9px 10px;font-size:.9rem;text-align:left}
+.sidenav button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+@media (min-width:880px){
+  .layout{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:start;gap:20px}
+  .layout > header,.layout > .authbar,.layout > #banner{grid-column:1/-1}
+  .sidenav{position:sticky;top:20px;grid-template-columns:1fr;padding:8px;gap:4px}
+  .sidenav button{padding:10px 12px}
+  .wrap{max-width:none;margin:0}
+}
 </style>
 </head>
 <body>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<div class="wrap">
+<div class="layout">
   <header>
     <h1>Домашка группы</h1>
     <p class="sub">Расписание занятий, задания преподавателей, решения и лекции в одном месте.</p>
@@ -200,10 +211,13 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   <input type="hidden" id="me">
   <p class="banner" id="banner" hidden></p>
 
-  <nav class="tabs" aria-label="Разделы">
+  <nav class="sidenav" aria-label="Навигация по разделам">
     <button type="button" id="tabCal" aria-pressed="true">Расписание</button>
     <button type="button" id="tabSub" aria-pressed="false">Предметы и лекции</button>
+    <button type="button" id="tabProfile" aria-pressed="false">Профиль</button>
   </nav>
+
+  <div class="wrap">
 
   <main id="vCal" class="stack">
     <section class="card" aria-label="Доска объявлений старосты">
