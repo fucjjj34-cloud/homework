@@ -180,6 +180,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .lesson.is-chg{border-left-color:var(--chg);background:var(--chg-tint)}
 .kind.can{background:var(--muted);color:var(--surface)}
 .kind.chg{background:var(--chg);color:var(--accent-ink)}
+.kind.lec{background:color-mix(in srgb,var(--c3) 14%,transparent);color:var(--c3)}
 .statusline{display:inline-block;align-self:flex-start;font-size:.86rem;border-radius:9px;padding:5px 10px;margin-top:4px;overflow-wrap:anywhere}
 .statusline.can{background:var(--bg);color:var(--muted);border:1px dashed var(--line)}
 .statusline.chg{background:var(--chg-tint);color:var(--chg)}
@@ -348,6 +349,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         <select id="lsSubject"></select>
       </label>
       <label class="full" id="lsNewWrap" hidden>Название нового предмета<input type="text" id="lsNew" placeholder="Математический анализ"></label>
+      <label class="full" id="lsTypeWrap">Вид занятия
+        <select id="lsType"><option value="">Не указано</option><option value="lecture">Лекция</option><option value="seminar">Семинар</option></select>
+      </label>
       <label>Дата<input type="date" id="lsDate" required></label>
       <label>Аудитория<input type="text" id="lsRoom" placeholder="А-214"></label>
       <label>Начало<input type="text" id="lsStart" inputmode="numeric" placeholder="09:00" maxlength="5" required></label>
@@ -382,6 +386,12 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     <form class="card formgrid" id="edForm" hidden>
       <label class="full">Тип
         <select id="edKind"><option value="lesson">Занятие</option><option value="credit">Зачёт</option><option value="exam">Экзамен</option></select>
+      </label>
+      <label class="full">Предмет
+        <select id="edSubject"></select>
+      </label>
+      <label class="full" id="edTypeWrap">Вид занятия
+        <select id="edType"><option value="">Не указано</option><option value="lecture">Лекция</option><option value="seminar">Семинар</option></select>
       </label>
       <label>Дата<input type="date" id="edDate" required></label>
       <label>Аудитория<input type="text" id="edRoom"></label>
@@ -467,7 +477,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     </section>
 
     <section class="card">
-      <div class="head"><h2>Предметы</h2><button type="button" class="ghost" id="addSubBtn">+ Предмет</button></div>
+      <div class="head"><h2>Предметы</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="mergeDupBtn" hidden>Объединить дубли</button><button type="button" class="ghost" id="addSubBtn">+ Предмет</button></div></div>
       <form class="formgrid" id="subForm" hidden>
         <label>Название<input type="text" id="subName" placeholder="Физика" required></label>
         <label>Преподаватель<input type="text" id="subTeacher" placeholder="Необязательно"></label>
@@ -1140,6 +1150,9 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   function lessonById(id){for(var i=0;i<state.lessons.length;i++) if(state.lessons[i]._id===id) return state.lessons[i];return null}
   var KIND={lesson:'Занятие',credit:'Зачёт',exam:'Экзамен'};
   function kindOf(l){return l.kind||'lesson'}
+  var LTYPE={lecture:'Лекция',seminar:'Семинар'};
+  function ltOf(l){return kindOf(l)==='lesson'&&LTYPE[l.ltype]?l.ltype:''}
+  function ltSpan(l){return ltOf(l)==='lecture'?el('span','kind lec',LTYPE.lecture):null}
   function kcls(l){var k=kindOf(l);return k==='exam'?'ex':k==='credit'?'cr':''}
   function statusCls(l){return l.status==='cancelled'?'can':l.status==='changed'?'chg':''}
   function dayWord(n){var a=n%100,b=n%10;if(a>=11&&a<=14) return 'дней';if(b===1) return 'день';if(b>=2&&b<=4) return 'дня';return 'дней'}
@@ -1759,6 +1772,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       var body=el('span','lbody');
       var tt=el('div','ltitle');
       if(kc) tt.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));
+      var lb=ltSpan(l);if(lb) tt.appendChild(lb);
       if(statusCls(l)) tt.appendChild(el('span','kind '+statusCls(l),l.status==='cancelled'?'Отменена':'Замена'));
       tt.appendChild(document.createTextNode(sName(l)));
       if(skip) tt.appendChild(el('span','badge-skip','Пропущено'));
@@ -1800,6 +1814,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     $('lsNewWrap').hidden=sel.value!=='__new';
   }
   $('lsSubject').addEventListener('change',function(){$('lsNewWrap').hidden=$('lsSubject').value!=='__new'});
+  $('lsKind').addEventListener('change',function(){$('lsTypeWrap').hidden=$('lsKind').value!=='lesson'});
   $('lsRepeat').addEventListener('change',function(){$('lsWeeksWrap').hidden=!$('lsRepeat').checked});
   $('lsKind').addEventListener('change',function(){var x=$('lsKind').value!=='lesson';$('lsRepeatWrap').hidden=x;if(x){$('lsRepeat').checked=false;$('lsWeeksWrap').hidden=true}});
 
@@ -1813,18 +1828,24 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       if(sid==='__new'||!sid){
         var nn=$('lsNew').value.trim();
         if(!nn){setSt('lsStatus','Впишите название предмета.',true);busy.ls=false;$('lsSend').disabled=false;return}
-        scol=state.subjects.length%6;sname=nn;
-        var ref=await db.collection('subjects').add({name:nn,teacher:'',color:scol,archived:false,createdBy:state.me,createdAt:Date.now()});
-        sid=ref.id;
+        var exl=findSubjByName(nn);
+        if(exl){
+          sid=exl._id;sname=exl.name;scol=exl.color;
+          if(isArchivedSubj(exl)) await db.collection('subjects').doc(exl._id).update({archived:false});
+        }else{
+          scol=state.subjects.length%6;sname=nn;
+          var ref=await db.collection('subjects').add({name:nn,teacher:'',color:scol,archived:false,createdBy:state.me,createdAt:Date.now()});
+          sid=ref.id;
+        }
       }else{var s=subj(sid);sname=s?s.name:'Предмет';scol=s?s.color:0}
       var kind=$('lsKind').value;var weeks=(kind==='lesson'&&$('lsRepeat').checked)?Math.max(1,Math.min(20,parseInt($('lsWeeks').value,10)||1)):1;
       var series=Date.now().toString(36);
       for(var i=0;i<weeks;i++){
         await db.collection('lessons').add({subjectId:sid,subjectName:sname,subjectColor:scol,date:addDays(date,7*i),start:start,end:$('lsEnd').value||'',
-          room:$('lsRoom').value.trim(),hwText:'',deadline:'',kind:kind,seriesId:series,createdBy:state.me,createdByName:name,createdAt:Date.now()});
+          room:$('lsRoom').value.trim(),hwText:'',deadline:'',kind:kind,ltype:kind==='lesson'?$('lsType').value:'',seriesId:series,createdBy:state.me,createdByName:name,createdAt:Date.now()});
       }
       state.sel=date;var d=parseYmd(date);state.month=new Date(d.getFullYear(),d.getMonth(),1);
-      $('lsNew').value='';$('lsRoom').value='';$('lessonForm').hidden=true;setSt('lsStatus','');
+      $('lsNew').value='';$('lsRoom').value='';$('lsType').value='';$('lessonForm').hidden=true;setSt('lsStatus','');
       renderCal();renderDay();
     }catch(e){setSt('lsStatus',errText(e),true)}
     busy.ls=false;$('lsSend').disabled=false;
@@ -1847,7 +1868,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   $('copyHwBtn').addEventListener('click',async function(){
     var l=lessonById(state.open);if(!l) return;
     var lines=[
-      (kindOf(l)!=='lesson'?KIND[kindOf(l)]+': ':'')+sName(l),
+      (kindOf(l)!=='lesson'?KIND[kindOf(l)]+': ':(ltOf(l)==='lecture'?LTYPE.lecture+': ':''))+sName(l),
       'Дата: '+longDay(l.date)+(l.start?', '+l.start+(l.end?'–'+l.end:''):'')+(l.room?' (ауд. '+l.room+')':''),
       l.deadline?'Срок сдачи: '+fmtDeadline(l.deadline):'',
       l.hwText?'Задание:'+l.hwText:'Задание пока не указано'
@@ -1879,7 +1900,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     dBtn.className='ghost'+(done?' done-on':'');
 
     var head=$('lessonHead');var kc=kcls(l);head.className='card striped '+scOf(l)+(kc?' '+kc:'');head.textContent='';
-    var h=el('h2');if(kc) h.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));h.appendChild(document.createTextNode(sName(l)));
+    var h=el('h2');if(kc) h.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));var lb2=ltSpan(l);if(lb2) h.appendChild(lb2);h.appendChild(document.createTextNode(sName(l)));
     if(skip) h.appendChild(el('span','badge-skip','Пропущено'));
     head.appendChild(h);
     $('hwTitle').textContent=kc?(kindOf(l)==='exam'?'Что известно об экзамене':'Что известно о зачёте'):'Задание от преподавателя';
@@ -1986,11 +2007,21 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   $('edLessonBtn').addEventListener('click',function(){
     var l=lessonById(state.open);if(!l) return;
     var ser=seriesOf(l);
+    fillEdSubject(l);$('edType').value=ltOf(l);$('edTypeWrap').hidden=kindOf(l)!=='lesson';
     $('edKind').value=kindOf(l);$('edDate').value=l.date;$('edStart').value=l.start||'';$('edEnd').value=l.end||'';$('edRoom').value=l.room||'';
     $('edScope').hidden=ser.length<2;$('edCount').textContent=ser.length+' занятий';
     var all=document.querySelector('input[name=edScope][value=all]');if(all) all.checked=true;
     $('edForm').hidden=false;setSt('edStatus','');
   });
+  function fillEdSubject(l){
+    var sel=$('edSubject');sel.textContent='';
+    var list=activeSubjects().slice();
+    var cur=subj(l.subjectId);
+    if(cur&&list.indexOf(cur)===-1) list.push(cur);
+    list.sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){var o=el('option',null,s.name);o.value=s._id;sel.appendChild(o)});
+    if(cur) sel.value=cur._id;
+  }
+  $('edKind').addEventListener('change',function(){$('edTypeWrap').hidden=$('edKind').value!=='lesson'});
   $('edCancel').addEventListener('click',function(){$('edForm').hidden=true});
   $('edForm').addEventListener('submit',async function(ev){
     ev.preventDefault();if(busy.ed||!db) return;
@@ -2004,7 +2035,10 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     try{
       for(var i=0;i<targets.length;i++){
         var t=targets[i];
-        await db.collection('lessons').doc(t._id).update({kind:$('edKind').value,date:scope==='one'?date:addDays(t.date,delta),start:start,end:$('edEnd').value||'',room:$('edRoom').value.trim()});
+        var patch={kind:$('edKind').value,ltype:$('edKind').value==='lesson'?$('edType').value:'',date:scope==='one'?date:addDays(t.date,delta),start:start,end:$('edEnd').value||'',room:$('edRoom').value.trim()};
+        var ns=subj($('edSubject').value);
+        if(ns){patch.subjectId=ns._id;patch.subjectName=ns.name;patch.subjectColor=ns.color}
+        await db.collection('lessons').doc(t._id).update(patch);
       }
       state.sel=date;var d=parseYmd(date);state.month=new Date(d.getFullYear(),d.getMonth(),1);
       $('edForm').hidden=true;setSt('edStatus','');
@@ -2091,7 +2125,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   }
   function icsNow(){var d=new Date();return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z'}
   function icsEvent(l){
-    var kind=kindOf(l),title=(kind!=='lesson'?KIND[kind]+': ':'')+sName(l);
+    var kind=kindOf(l),title=(kind!=='lesson'?KIND[kind]+': ':(ltOf(l)==='lecture'?LTYPE.lecture+': ':''))+sName(l);
     if(l.status==='cancelled') title='ОТМЕНЕНО: '+title;
     var desc=[];
     if(l.statusNote&&statusCls(l)) desc.push((l.status==='cancelled'?'Отмена: ':'Замена: ')+l.statusNote);
@@ -2222,11 +2256,68 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     }
   }
 
+  function subjKey(n){return String(n||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim()}
+  function subjBase(n){return subjKey(n).replace(/^лекци[яи]\s+/,'')}
+  function findSubjByName(n){
+    var k=subjKey(n),found=null;
+    state.subjects.forEach(function(x){if(subjKey(x.name)===k&&(!found||(isArchivedSubj(found)&&!isArchivedSubj(x)))) found=x});
+    return found;
+  }
+  function byCreated(a,b){return (a.createdAt||0)-(b.createdAt||0)}
+  function dupPlan(){
+    var groups={},plan=[];
+    activeSubjects().forEach(function(x){var k=subjBase(x.name);(groups[k]=groups[k]||[]).push(x)});
+    Object.keys(groups).forEach(function(k){
+      var g=groups[k];if(g.length<2) return;
+      var base=g.filter(function(x){return subjKey(x.name)===k}).sort(byCreated);
+      if(!base.length) return;
+      var keep=base[0];
+      g.forEach(function(x){if(x!==keep) plan.push({src:x,dst:keep,lec:subjKey(x.name)!==k})});
+    });
+    return plan;
+  }
+  async function inChunks(items,fn,n){for(var i=0;i<items.length;i+=n){await Promise.all(items.slice(i,i+n).map(fn))}}
+  async function mergeSubjects(srcId,dstId,asLecture){
+    var src=subj(srcId),dst=subj(dstId);if(!src||!dst||srcId===dstId) return 0;
+    var ls=state.lessons.filter(function(l){return l.subjectId===srcId});
+    var lecs=state.lectures.filter(function(x){return x.subjectId===srcId});
+    var mats=state.materials.filter(function(x){return x.subjectId===srcId});
+    await inChunks(ls,function(l){
+      var p={subjectId:dstId,subjectName:dst.name,subjectColor:dst.color};
+      if(asLecture&&kindOf(l)==='lesson') p.ltype='lecture';
+      return db.collection('lessons').doc(l._id).update(p);
+    },8);
+    await inChunks(lecs,function(x){return db.collection('lectures').doc(x._id).update({subjectId:dstId})},8);
+    await inChunks(mats,function(x){return db.collection('materials').doc(x._id).update({subjectId:dstId})},8);
+    if(!dst.teacher&&src.teacher) await db.collection('subjects').doc(dstId).update({teacher:src.teacher});
+    try{await db.collection('subjects').doc(srcId).delete()}
+    catch(e){await db.collection('subjects').doc(srcId).update({archived:true})}
+    return ls.length;
+  }
+  $('mergeDupBtn').addEventListener('click',async function(){
+    if(busy.merge||!db) return;
+    var plan=dupPlan();
+    if(!plan.length){banner('Одинаковых предметов не найдено.');return}
+    if(state.confirm!=='mergeDups'){state.confirm='mergeDups';renderAll();return}
+    state.confirm=null;busy.merge=true;banner('Объединяем предметы…');
+    try{
+      for(var i=0;i<plan.length;i++) await mergeSubjects(plan[i].src._id,plan[i].dst._id,plan[i].lec);
+      banner('Готово: объединено предметов — '+plan.length+'.');
+    }catch(e){banner(errText(e))}
+    busy.merge=false;renderAll();
+  });
+
   $('addSubBtn').addEventListener('click',function(){var f=$('subForm');f.hidden=!f.hidden;setSt('subStatus','')});
   $('subForm').addEventListener('submit',async function(ev){
     ev.preventDefault();if(busy.sub||!db) return;
     var name=needName('subStatus');if(!name) return;
     var nn=$('subName').value.trim();if(!nn) return;
+    var exs=findSubjByName(nn);
+    if(exs){
+      try{if(isArchivedSubj(exs)) await db.collection('subjects').doc(exs._id).update({archived:false})}catch(e){}
+      state.subj=exs._id;$('subName').value='';$('subTeacher').value='';$('subForm').hidden=true;setSt('subStatus','');
+      banner('Предмет «'+exs.name+'» уже есть — открыл его.');return;
+    }
     busy.sub=true;setSt('subStatus','Сохраняем…');
     try{
       var ref=await db.collection('subjects').add({name:nn,teacher:$('subTeacher').value.trim(),color:state.subjects.length%6,archived:false,createdBy:state.me,createdAt:Date.now()});
@@ -2255,6 +2346,10 @@ $('profileNameForm').addEventListener('submit',async function(ev){
 
   function renderSubs(){
     var chips=$('subChips');chips.textContent='';
+    var dupN=dupPlan().length,mdb=$('mergeDupBtn');
+    mdb.hidden=!dupN;
+    mdb.textContent=state.confirm==='mergeDups'?('Объединить '+dupN+'? Нажмите ещё раз'):('Объединить дубли ('+dupN+')');
+    mdb.className='ghost'+(state.confirm==='mergeDups'?' warn':'');
     var visibleSubs=state.showArchived?state.subjects:activeSubjects();
     var list=visibleSubs.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
     if(state.subj&&!subj(state.subj)&&state.ready) state.subj=null;
@@ -2320,6 +2415,36 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       var dKey='subjects'+s._id,d=el('button','ghost'+(state.confirm===dKey?' warn':''),state.confirm===dKey?'Точно удалить предмет?':'Удалить предмет');d.type='button';
       d.addEventListener('click',function(){delDoc('subjects',s).then(function(){if(!subj(s._id)) state.subj=null})});
       acts.appendChild(d);
+    }
+    var others=activeSubjects().filter(function(x){return x._id!==s._id}).sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+    if(others.length&&!isArchivedSubj(s)){
+      var mw=el('div','notice');
+      mw.appendChild(el('div','meta','Перенести все занятия и материалы этого предмета в другой (этот предмет исчезнет):'));
+      var msel=el('select');var o0=el('option',null,'Выберите предмет…');o0.value='';msel.appendChild(o0);
+      others.forEach(function(x){var o=el('option',null,x.name);o.value=x._id;msel.appendChild(o)});
+      if(state.mergeTo&&state.mergeTo!==s._id&&subj(state.mergeTo)) msel.value=state.mergeTo;
+      msel.addEventListener('change',function(){state.mergeTo=msel.value});
+      mw.appendChild(msel);
+      var lcl=el('label','check');var lc=el('input');lc.type='checkbox';lc.checked=!!state.mergeLec;
+      lc.addEventListener('change',function(){state.mergeLec=lc.checked});
+      lcl.appendChild(lc);lcl.appendChild(document.createTextNode('Пометить перенесённые занятия как лекции'));mw.appendChild(lcl);
+      var mkey='mergeSub'+s._id;
+      var mb=el('button','ghost'+(state.confirm===mkey?' warn':''),state.confirm===mkey?'Точно объединить?':'Объединить с выбранным');mb.type='button';
+      mb.addEventListener('click',async function(){
+        var to=state.mergeTo,dst=to?subj(to):null;
+        if(!dst||to===s._id){banner('Выберите предмет, в который перенести.');return}
+        if(busy.merge||!db) return;
+        if(state.confirm!==mkey){state.confirm=mkey;renderAll();return}
+        state.confirm=null;busy.merge=true;banner('Переносим…');
+        try{
+          var n=await mergeSubjects(s._id,to,!!state.mergeLec);
+          state.subj=to;state.mergeTo=null;state.mergeLec=false;
+          banner('Готово: перенесено занятий — '+n+'. Предмет «'+s.name+'» объединён с «'+dst.name+'».');
+        }catch(e){banner(errText(e))}
+        busy.merge=false;renderAll();
+      });
+      mw.appendChild(mb);
+      acts.appendChild(mw);
     }
     head.appendChild(acts);
   }
