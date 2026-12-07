@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Домашка">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Домашка группы</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico">
@@ -15,7 +19,7 @@
   --ok:#0b7a5c; --ok-tint:#e4f6f0;
   --skip:#b54708; --skip-tint:#fef3c7;
   --c0:#1d4ed8; --c1:#0b7a5c; --c2:#c2410c; --c3:#a21caf; --c4:#be123c; --c5:#8a5a00;
-  --ex:#b42318; --ex-tint:#fdecea; --cr:#a15c00; --cr-tint:#fdf1dc;
+  --ex:#b42318; --ex-tint:#fdecea; --cr:#a15c00; --cr-tint:#fdf1dc; --chg:#0e7490; --chg-tint:#e0f4f8;
   --font-display:'Unbounded','Onest',system-ui,sans-serif;
   --font-body:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -24,13 +28,13 @@
   --accent:#7ea4ff; --accent-ink:#0b1220; --tint:#1c2a45; --danger:#ff8a80;
   --ok:#4fd1a5; --ok-tint:#142f28;
   --skip:#fbbf24; --skip-tint:#3a290b;
-  --c0:#7ea4ff; --c1:#4fd1a5; --c2:#ff9a62; --c3:#e08bf0; --c4:#ff7a9c; --c5:#e5b84a; --ex:#ff8a80; --ex-tint:#3a1d1f; --cr:#f0b85a; --cr-tint:#37290f; color-scheme:dark}}
+  --c0:#7ea4ff; --c1:#4fd1a5; --c2:#ff9a62; --c3:#e08bf0; --c4:#ff7a9c; --c5:#e5b84a; --ex:#ff8a80; --ex-tint:#3a1d1f; --cr:#f0b85a; --cr-tint:#37290f; --chg:#5ad1e8; --chg-tint:#0f2f36; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e151d; --surface:#16202b; --ink:#e7edf3; --muted:#92a3b3; --line:#25313e;
   --accent:#7ea4ff; --accent-ink:#0b1220; --tint:#1c2a45; --danger:#ff8a80;
   --ok:#4fd1a5; --ok-tint:#142f28;
   --skip:#fbbf24; --skip-tint:#3a290b;
-  --c0:#7ea4ff; --c1:#4fd1a5; --c2:#ff9a62; --c3:#e08bf0; --c4:#ff7a9c; --c5:#e5b84a; --ex:#ff8a80; --ex-tint:#3a1d1f; --cr:#f0b85a; --cr-tint:#37290f; color-scheme:dark}
+  --c0:#7ea4ff; --c1:#4fd1a5; --c2:#ff9a62; --c3:#e08bf0; --c4:#ff7a9c; --c5:#e5b84a; --ex:#ff8a80; --ex-tint:#3a1d1f; --cr:#f0b85a; --cr-tint:#37290f; --chg:#5ad1e8; --chg-tint:#0f2f36; color-scheme:dark}
 .sc0{--sc:var(--c0)}.sc1{--sc:var(--c1)}.sc2{--sc:var(--c2)}.sc3{--sc:var(--c3)}.sc4{--sc:var(--c4)}.sc5{--sc:var(--c5)}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -156,6 +160,22 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 .authbar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .auth-info{display:flex;gap:10px;align-items:center;min-width:0}
 .auth-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-family:var(--font-display);font-weight:500;font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.82rem}
+.dot.can{background:transparent;border:1.5px solid var(--muted)}
+.dot.chg{background:var(--chg)}
+.cell[aria-pressed=true] .dot.can{background:transparent;border-color:var(--accent-ink)}
+.cell[aria-pressed=true] .dot.chg{background:var(--accent-ink)}
+.lesson.is-can{opacity:.75;border-left-color:var(--muted);background:var(--bg)}
+.lesson.is-can .ltitle{text-decoration:line-through}
+.lesson.is-chg{border-left-color:var(--chg);background:var(--chg-tint)}
+.kind.can{background:var(--muted);color:var(--surface)}
+.kind.chg{background:var(--chg);color:var(--accent-ink)}
+.statusline{display:inline-block;align-self:flex-start;font-size:.86rem;border-radius:9px;padding:5px 10px;margin-top:4px;overflow-wrap:anywhere}
+.statusline.can{background:var(--bg);color:var(--muted);border:1px dashed var(--line)}
+.statusline.chg{background:var(--chg-tint);color:var(--chg)}
 .theme-group{display:inline-flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px}
 .theme-group button{border:0;background:transparent;color:var(--muted);padding:4px 9px;font-size:.78rem;font-weight:600;border-radius:6px}
 .theme-group button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
@@ -265,6 +285,10 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       </div>
       <div class="dow" id="dow"></div>
       <div class="grid" id="grid"></div>
+      <div class="head">
+        <span class="meta">Пары и экзамены можно добавить в календарь телефона</span>
+        <button type="button" class="ghost" id="icsAllBtn">Скачать расписание (.ics)</button>
+      </div>
       <div class="cal-legend">
         <span><i style="background:var(--c0)"></i> пары</span>
         <span><i style="background:var(--ok)"></i> есть ДЗ или решения</span>
@@ -289,6 +313,11 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         </div>
       </form>
       <div class="stack" id="deadlineList"></div>
+    </section>
+
+    <section class="card" id="chgCard" hidden>
+      <h2>Изменения в расписании</h2>
+      <div class="stack" id="chgList"></div>
     </section>
 
     <section class="card" id="examCard" hidden>
@@ -333,10 +362,14 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         <button type="button" class="ghost" id="skipToggleBtn">Пропущено</button>
         <button type="button" class="ghost" id="doneToggleBtn">Отметить сделанным</button>
         <button type="button" class="ghost" id="copyHwBtn">Скопировать для чата</button>
+        <button type="button" class="ghost" id="icsOneBtn">В календарь телефона</button>
       </div>
     </div>
     <section class="card striped" id="lessonHead"></section>
-    <div><button type="button" class="ghost" id="edLessonBtn">Изменить дату, время, аудиторию</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="ghost" id="edLessonBtn">Изменить дату, время, аудиторию</button>
+      <button type="button" class="ghost" id="stLessonBtn">Отмена или замена пары</button>
+    </div>
     <form class="card formgrid" id="edForm" hidden>
       <label class="full">Тип
         <select id="edKind"><option value="lesson">Занятие</option><option value="credit">Зачёт</option><option value="exam">Экзамен</option></select>
@@ -354,6 +387,17 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       <div class="full head">
         <span style="display:flex;gap:8px"><button class="primary small" type="submit" id="edSave">Сохранить</button><button type="button" class="ghost" id="edCancel">Отмена</button></span>
         <span class="status" id="edStatus" role="status"></span>
+      </div>
+    </form>
+
+    <form class="card formgrid" id="stForm" hidden>
+      <label class="full">Статус этого занятия
+        <select id="stSelect"><option value="">Идёт по расписанию</option><option value="cancelled">Отменена</option><option value="changed">Замена или перенос</option></select>
+      </label>
+      <label class="full">Комментарий для группы<input type="text" id="stNote" maxlength="140" placeholder="Например: перенесли на пятницу, 3 пара, ауд. 214"></label>
+      <div class="full head">
+        <span style="display:flex;gap:8px"><button class="primary small" type="submit" id="stSave">Сохранить</button><button type="button" class="ghost" id="stCancel">Отмена</button></span>
+        <span class="status" id="stStatus" role="status"></span>
       </div>
     </form>
 
@@ -381,6 +425,19 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
         <div class="head">
           <button class="primary small" type="submit" id="solSend">Добавить решение</button>
           <span class="status" id="solStatus" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Обсуждение</h2>
+      <p class="hint">Короткие вопросы и уточнения по этому занятию: что сдавать, к какому сроку, где ошибка.</p>
+      <div class="stack" id="cmList"></div>
+      <form class="stack" id="cmForm">
+        <label>Сообщение<textarea id="cmText" maxlength="1000" placeholder="Например: сдаём в четверг, а не в пятницу"></textarea></label>
+        <div class="head">
+          <button class="primary small" type="submit" id="cmSend">Отправить</button>
+          <span class="status" id="cmStatus" role="status"></span>
         </div>
       </form>
     </section>
@@ -465,17 +522,8 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
       </section>
 
       <section class="card">
-        <h2>Тема оформления</h2>
-        <div class="theme-group" role="group" aria-label="Тема оформления">
-          <button type="button" id="themeAuto" data-theme-mode="auto" aria-pressed="false">Авто</button>
-          <button type="button" id="themeLight" data-theme-mode="light" aria-pressed="false">Светлая</button>
-          <button type="button" id="themeDark" data-theme-mode="dark" aria-pressed="false">Тёмная</button>
-        </div>
-      </section>
-
-      <section class="card">
         <h2>Моя статистика</h2>
-        <div class="meta" id="profStats"></div>
+        <div class="statgrid" id="profStats"></div>
       </section>
     </main>
   </div>
@@ -523,7 +571,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id)};
-  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],personalTasks:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',onlyUndone:false,subQuery:'',showArchived:false,theme:'auto'};
+  var state = {subjects:[],lessons:[],solutions:[],lectures:[],materials:[],announcements:[],comments:[],personalTasks:[],me:'',canEdit:false,view:'cal',month:null,sel:null,open:null,subj:null,confirm:null,ready:false,doneMap:{},skipMap:{},calQuery:'',calSubj:'',onlyUndone:false,subQuery:'',showArchived:false,theme:'auto'};
   var db=null, assets=null, busy={};
 
   function el(tag,cls,text){var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n;}
@@ -980,6 +1028,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
   var KIND={lesson:'Занятие',credit:'Зачёт',exam:'Экзамен'};
   function kindOf(l){return l.kind||'lesson'}
   function kcls(l){var k=kindOf(l);return k==='exam'?'ex':k==='credit'?'cr':''}
+  function statusCls(l){return l.status==='cancelled'?'can':l.status==='changed'?'chg':''}
   function dayWord(n){var a=n%100,b=n%10;if(a>=11&&a<=14) return 'дней';if(b===1) return 'день';if(b>=2&&b<=4) return 'дня';return 'дней'}
   function canDel(d){return state.canEdit||(state.me&&d.createdBy===state.me)}
 
@@ -1159,7 +1208,13 @@ function renderProfile(){
   var doneCount=getDoneIds().length;
   var skipCount=getSkipIds().length;
   var personalCount=(state.personalTasks||[]).length;
-  $('profStats').textContent='Отмечено выполненных ДЗ: '+doneCount+' · Пропущено пар: '+skipCount+' · Личных заданий: '+personalCount;
+  var box=$('profStats');box.textContent='';
+  var me=state.me;
+  function mine(arr){return arr.filter(function(x){return x.createdBy===me}).length}
+  var skipped=state.lessons.filter(function(l){return kindOf(l)==='lesson'&&isSkipped(l._id)}).length;
+  [[doneCount,'Выполнено ДЗ'],[skipped,'Пропущено пар'],[personalCount,'Личных заданий'],[mine(state.solutions),'Моих решений'],[mine(state.lectures)+mine(state.materials),'Моих лекций и материалов']].forEach(function(p){
+    var t=el('div','stat');t.appendChild(el('b',null,String(p[0])));t.appendChild(el('span',null,p[1]));box.appendChild(t);
+  });
 }
 
 $('profileNameForm').addEventListener('submit',async function(ev){
@@ -1428,7 +1483,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
         b.appendChild(fl);
       }
       var dots=el('span','dots');
-      dayLs.slice().sort(function(a,b){return (kindOf(a)==='lesson'?1:0)-(kindOf(b)==='lesson'?1:0)}).slice(0,3).forEach(function(l){dots.appendChild(el('span','dot '+(kcls(l)||scOf(l))))});
+      dayLs.slice().sort(function(a,b){return (kindOf(a)==='lesson'?1:0)-(kindOf(b)==='lesson'?1:0)}).slice(0,3).forEach(function(l){dots.appendChild(el('span','dot '+(statusCls(l)||kcls(l)||scOf(l))))});
       b.appendChild(dots);
       b.addEventListener('click',function(){state.sel=key;renderCal();renderDay()});
       grid.appendChild(b);
@@ -1471,12 +1526,13 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     }
     list.forEach(function(l){
       var kc=kcls(l),done=isDone(l._id),isLessonKind=kindOf(l)==='lesson',skip=isLessonKind&&isSkipped(l._id);
-      var b=el('button','lesson '+scOf(l)+(kc?' '+kc:'')+(done?' is-done':'')+(skip?' is-skip':''));b.type='button';
+      var b=el('button','lesson '+scOf(l)+(kc?' '+kc:'')+(done?' is-done':'')+(skip?' is-skip':'')+(l.status==='cancelled'?' is-can':l.status==='changed'?' is-chg':''));b.type='button';
       var t=el('span','time',l.start||'');if(l.end) t.appendChild(el('small',null,l.end));
       b.appendChild(t);
       var body=el('span','lbody');
       var tt=el('div','ltitle');
       if(kc) tt.appendChild(el('span','kind '+kc,KIND[kindOf(l)]));
+      if(statusCls(l)) tt.appendChild(el('span','kind '+statusCls(l),l.status==='cancelled'?'Отменена':'Замена'));
       tt.appendChild(document.createTextNode(sName(l)));
       if(skip) tt.appendChild(el('span','badge-skip','Пропущено'));
       if(done) tt.appendChild(el('span','badge-done','✓ Сделано'));
@@ -1484,9 +1540,11 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       if(l.deadline&&!done) tt.appendChild(el('span','badge-due','До '+fmtDeadline(l.deadline)));
       body.appendChild(tt);
       if(l.room) body.appendChild(el('div','meta','Аудитория '+l.room));
+      if(l.statusNote&&statusCls(l)) body.appendChild(el('div','statusline '+statusCls(l),l.statusNote));
       var n=state.solutions.filter(function(s){return s.lessonId===l._id}).length;
       body.appendChild(el('div','hwline',kc?(l.hwText?clip(l.hwText,100):'Подробности пока не добавлены'):(l.hwText?'ДЗ: '+clip(l.hwText,100):'Задание пока не добавлено')));
-      if(n) body.appendChild(el('div','meta','Решений: '+n));
+      var cn=state.comments.filter(function(c){return c.lessonId===l._id}).length;
+      if(n||cn) body.appendChild(el('div','meta',(n?'Решений: '+n:'')+(n&&cn?' · ':'')+(cn?'Комментариев: '+cn:'')));
       if(isLessonKind){
         var acts=el('div','acts');
         var qSkip=el('button','ghost'+(skip?' skip-on':''),skip?'✓ Пропущено':'Пропущено');qSkip.type='button';
@@ -1546,7 +1604,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   });
 
   function seriesOf(l){return l.seriesId?state.lessons.filter(function(x){return x.seriesId===l.seriesId}):[l]}
-  function openLesson(id){state.open=id;state.confirm=null;$('hwForm').hidden=true;$('edForm').hidden=true;setSt('edStatus','');setSt('hwStatus','');setSt('solStatus','');showView('lesson');window.scrollTo(0,0)}
+  function openLesson(id){state.open=id;state.confirm=null;$('hwForm').hidden=true;$('edForm').hidden=true;$('stForm').hidden=true;setSt('edStatus','');setSt('hwStatus','');setSt('solStatus','');showView('lesson');window.scrollTo(0,0)}
   $('backBtn').addEventListener('click',function(){state.open=null;showView('cal')});
 
   $('skipToggleBtn').addEventListener('click',function(){
@@ -1600,6 +1658,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     $('hwTitle').textContent=kc?(kindOf(l)==='exam'?'Что известно об экзамене':'Что известно о зачёте'):'Задание от преподавателя';
     $('solTitle').textContent=kc?'Ответы и материалы':'Решения';
     head.appendChild(el('div','meta',longDay(l.date)+', '+(l.start||'')+(l.end?'–'+l.end:'')+(l.room?' · аудитория '+l.room:'')));
+    if(statusCls(l)) head.appendChild(el('div','statusline '+statusCls(l),(l.status==='cancelled'?'Пара отменена':'Замена или перенос')+(l.statusNote?': '+l.statusNote:'')+(l.statusBy?' ('+l.statusBy+')':'')));
 
     var hw=$('hwView');hw.textContent='';
     if(l.hwText||l.deadline){
@@ -1631,6 +1690,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     $('delSeries').className='ghost'+(state.confirm==='series'+l._id?' warn':'');
     $('delSeries').textContent=state.confirm==='series'+l._id?'Точно удалить все '+ser.length+' занятий и решения?':'Удалить всю серию ('+ser.length+')';
     $('delSeries').hidden=!many;
+    renderComments(l);
   }
 
   $('hwEdit').addEventListener('click',function(){
@@ -1678,6 +1738,8 @@ $('profileNameForm').addEventListener('submit',async function(ev){
         var l=list[k];
         var sols=state.solutions.filter(function(s){return s.lessonId===l._id});
         for(var i=0;i<sols.length;i++){await db.collection('solutions').doc(sols[i]._id).delete();if(sols[i].fileId&&assets){try{await assets.delete(sols[i].fileId)}catch(e){}}}
+        var cms=state.comments.filter(function(c){return c.lessonId===l._id});
+        for(var j=0;j<cms.length;j++){await db.collection('comments').doc(cms[j]._id).delete()}
         await db.collection('lessons').doc(l._id).delete();
       }
       state.open=null;showView('cal');
@@ -1721,6 +1783,115 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       $('edForm').hidden=true;setSt('edStatus','');
     }catch(e){setSt('edStatus',errText(e),true)}
     busy.ed=false;$('edSave').disabled=false;
+  });
+
+  /* ---------- комментарии ---------- */
+  function renderComments(l){
+    var box=$('cmList');box.textContent='';
+    var list=state.comments.filter(function(c){return c.lessonId===l._id}).sort(function(a,b){return a.createdAt-b.createdAt});
+    if(!list.length) box.appendChild(el('div','meta','Пока никто ничего не написал.'));
+    list.forEach(function(c){
+      var it=el('div','item'),b=el('div','lbody');
+      b.appendChild(el('div','ltitle',c.authorName||'Без имени'));
+      b.appendChild(el('div','meta',fmtStamp(c.createdAt)));
+      b.appendChild(el('div','pre',c.text));
+      if(canDel(c)){
+        var key='comments'+c._id,d=el('button','ghost'+(state.confirm===key?' warn':''),state.confirm===key?'Точно удалить?':'Удалить');d.type='button';
+        d.addEventListener('click',function(){delDoc('comments',c)});
+        var acts=el('div','acts');acts.appendChild(d);b.appendChild(acts);
+      }
+      it.appendChild(b);box.appendChild(it);
+    });
+  }
+  $('cmForm').addEventListener('submit',async function(ev){
+    ev.preventDefault();if(busy.cm||!db||!state.open) return;
+    var name=needName('cmStatus');if(!name) return;
+    var text=$('cmText').value.trim();if(!text) return;
+    busy.cm=true;$('cmSend').disabled=true;setSt('cmStatus','Отправляем…');
+    try{
+      await db.collection('comments').add({lessonId:state.open,authorName:name,text:text,createdBy:state.me,createdAt:Date.now()});
+      $('cmText').value='';setSt('cmStatus','');
+    }catch(e){setSt('cmStatus',errText(e),true)}
+    busy.cm=false;$('cmSend').disabled=false;
+  });
+
+  /* ---------- отмена и замена пары ---------- */
+  $('stLessonBtn').addEventListener('click',function(){
+    var l=lessonById(state.open);if(!l) return;
+    $('stSelect').value=l.status||'';$('stNote').value=l.statusNote||'';$('stForm').hidden=false;setSt('stStatus','');
+  });
+  $('stCancel').addEventListener('click',function(){$('stForm').hidden=true});
+  $('stForm').addEventListener('submit',async function(ev){
+    ev.preventDefault();if(busy.st||!db||!state.open) return;
+    var name=needName('stStatus');if(!name) return;
+    busy.st=true;$('stSave').disabled=true;setSt('stStatus','Сохраняем…');
+    try{
+      var v=$('stSelect').value;
+      await db.collection('lessons').doc(state.open).update({status:v,statusNote:v?$('stNote').value.trim():'',statusBy:v?name:'',statusAt:Date.now()});
+      $('stForm').hidden=true;setSt('stStatus','');
+    }catch(e){setSt('stStatus',errText(e),true)}
+    busy.st=false;$('stSave').disabled=false;
+  });
+  function renderChanges(){
+    var today=ymd(new Date()),limit=addDays(today,21);
+    var list=state.lessons.filter(function(l){return statusCls(l)&&l.date>=today&&l.date<=limit&&!isLessonArchived(l)})
+      .sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))});
+    $('chgCard').hidden=!list.length;
+    var box=$('chgList');box.textContent='';
+    list.forEach(function(l){
+      var sc=statusCls(l);
+      var b=el('button','recent');b.type='button';
+      var tag=el('span','tag');tag.style.background=sc==='can'?'var(--muted)':'var(--chg)';b.appendChild(tag);
+      var t=el('span','lbody');
+      var ti=el('div','ltitle');
+      ti.appendChild(el('span','kind '+sc,l.status==='cancelled'?'Отменена':'Замена'));
+      ti.appendChild(document.createTextNode(sName(l)+' · '+shortDay(l.date)+(l.start?', '+l.start:'')));
+      t.appendChild(ti);
+      t.appendChild(el('div','hwline',l.statusNote||(l.status==='cancelled'?'Пара не состоится.':'Подробности уточняйте у старосты.')));
+      b.appendChild(t);b.addEventListener('click',function(){openLesson(l._id)});box.appendChild(b);
+    });
+  }
+
+  /* ---------- экспорт в календарь (.ics) ---------- */
+  function icsEsc(t){return String(t==null?'':t).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
+  function icsFold(line){var out=[];while(line.length>60){out.push(line.slice(0,60));line=' '+line.slice(60)}out.push(line);return out.join('\r\n')}
+  function icsLocal(date,time){var p=date.split('-'),t=(time||'09:00').split(':');return p[0]+p[1]+p[2]+'T'+pad(+t[0]||0)+pad(+t[1]||0)+'00'}
+  function icsEndLocal(l){
+    if(l.end) return icsLocal(l.date,l.end);
+    var p=l.date.split('-'),t=(l.start||'09:00').split(':');
+    var d=new Date(+p[0],+p[1]-1,+p[2],(+t[0]||0),(+t[1]||0)+90);
+    return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+  }
+  function icsNow(){var d=new Date();return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z'}
+  function icsEvent(l){
+    var kind=kindOf(l),title=(kind!=='lesson'?KIND[kind]+': ':'')+sName(l);
+    if(l.status==='cancelled') title='ОТМЕНЕНО: '+title;
+    var desc=[];
+    if(l.statusNote&&statusCls(l)) desc.push((l.status==='cancelled'?'Отмена: ':'Замена: ')+l.statusNote);
+    if(l.hwText) desc.push('Задание: '+l.hwText);
+    if(l.deadline) desc.push('Срок сдачи: '+fmtDeadline(l.deadline));
+    var lines=['BEGIN:VEVENT','UID:'+l._id+'@homework-group','DTSTAMP:'+icsNow(),'DTSTART:'+icsLocal(l.date,l.start),'DTEND:'+icsEndLocal(l),'SUMMARY:'+icsEsc(title)];
+    if(l.room) lines.push('LOCATION:'+icsEsc('Аудитория '+l.room));
+    if(desc.length) lines.push('DESCRIPTION:'+icsEsc(desc.join('\n')));
+    if(l.status==='cancelled') lines.push('STATUS:CANCELLED');
+    lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:-PT'+(kind==='lesson'?30:1440)+'M','END:VALARM','END:VEVENT');
+    return lines.map(icsFold).join('\r\n');
+  }
+  function downloadIcs(list,filename){
+    if(!list.length){banner('Нет событий для экспорта.');return}
+    var body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Homework group//RU','CALSCALE:GREGORIAN','X-WR-CALNAME:Домашка группы'].concat(list.map(icsEvent)).concat(['END:VCALENDAR']).join('\r\n')+'\r\n';
+    var blob=new Blob([body],{type:'text/calendar;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+    setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},1500);
+    banner('Файл календаря скачан. Откройте его, чтобы добавить события в календарь телефона.');
+  }
+  $('icsOneBtn').addEventListener('click',function(){var l=lessonById(state.open);if(l) downloadIcs([l],'pair-'+l.date+'.ics')});
+  $('icsAllBtn').addEventListener('click',function(){
+    var today=ymd(new Date());
+    var list=state.lessons.filter(function(l){return l.date>=today&&l.status!=='cancelled'&&!isLessonArchived(l)})
+      .sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))});
+    downloadIcs(list,'raspisanie.ics');
   });
 
   async function delDoc(coll,d){
@@ -2023,9 +2194,10 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   }
 
   function renderAll(){
-    renderNotices();renderCalFilterOptions();renderCalSearch();renderDeadlines();renderRecent();renderExams();renderCal();renderDay();renderSubjectSelect();
+    renderNotices();renderChanges();renderCalFilterOptions();renderCalSearch();renderDeadlines();renderRecent();renderExams();renderCal();renderDay();renderSubjectSelect();
     if(state.view==='lesson') renderLesson();
     renderSkipSummary();renderSubs();renderSubSearch();renderLectures();renderMaterials();
+    if(state.view==='profile') renderProfile();
   }
 
   var cfg=window.APP_CONFIG||{};
@@ -2033,7 +2205,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   function fileUrl(path){return sb?sb.storage.from('files').getPublicUrl(path).data.publicUrl:'#'}
   function deviceId(){var v=store('hw-device');if(!v){v='d_'+Math.random().toString(36).slice(2)+Date.now().toString(36);store('hw-device',v)}return v}
   function wrapErr(e){return {code:(e&&e.code)||'db_error',message:(e&&e.message)||String(e)}}
-  var COLLS=['subjects','lessons','solutions','lectures','materials','announcements'];
+  var COLLS=['subjects','lessons','solutions','lectures','materials','announcements','comments'];
   var refreshTimer=null;
   function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(function(){refresh().catch(function(){})},350)}
 
@@ -2118,6 +2290,13 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   }
   function stickyBanner(t){var b=$('banner');clearTimeout(bannerT);b.textContent=t;b.hidden=false}
 
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+  fetch('manifest.json').then(function(r){return r.json()}).then(function(m){
+    var icons=(m.icons||[]).filter(function(i){return i&&i.src});
+    if(!icons.length) return;
+    var pick=icons.filter(function(i){return /(180|192)/.test(i.sizes||'')})[0]||icons[icons.length-1];
+    var lk=document.createElement('link');lk.rel='apple-touch-icon';lk.href=pick.src;document.head.appendChild(lk);
+  }).catch(function(){});
   var savedAcc=null;
   try{savedAcc=JSON.parse(store('hw-account')||'null');}catch(e){savedAcc=null;}
   var saved=store('hw-author');if(saved&&!savedAcc) $('me').value=saved;
@@ -2146,4 +2325,3 @@ $('profileNameForm').addEventListener('submit',async function(ev){
 </script>
 </body>
 </html>
-
