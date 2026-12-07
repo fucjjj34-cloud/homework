@@ -1133,7 +1133,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
   }
 
-  function function showView(v){
+  function showView(v){
   state.view=v;
   $('vCal').hidden=v!=='cal';
   $('vLesson').hidden=v!=='lesson';
@@ -1148,10 +1148,6 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
 $('tabCal').addEventListener('click',function(){state.open=null;showView('cal')});
 $('tabSub').addEventListener('click',function(){showView('sub')});
 $('tabProfile').addEventListener('click',function(){state.open=null;showView('profile')});
-    state.view=v;
-    $('vCal').hidden=v!=='cal';$('vLesson').hidden=v!=='lesson';$('vSub').hidden=v!=='sub';
-    $('tabCal').setAttribute('aria-pressed',String(v!=='sub'));$('tabSub').setAttribute('aria-pressed',String(v==='sub'));
-    state.confirm=null;renderAll();
 function renderProfile(){
   var acc=currentAccount;
   $('profAccountStatus').textContent=acc
@@ -1190,9 +1186,6 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   setSt('profNameStatus','Имя сохранено.');
   banner('Имя профиля обновлено.');
 });
-  }
-  $('tabCal').addEventListener('click',function(){state.open=null;showView('cal')});
-  $('tabSub').addEventListener('click',function(){showView('sub')});
 
   $('calSearch').addEventListener('input',function(){state.calQuery=$('calSearch').value.trim().toLowerCase();renderCalSearch()});
   $('calSubFilter').addEventListener('change',function(){state.calSubj=$('calSubFilter').value;renderCal();renderDay();renderCalSearch();renderDeadlines()});
@@ -2153,3 +2146,4 @@ $('profileNameForm').addEventListener('submit',async function(ev){
 </script>
 </body>
 </html>
+
