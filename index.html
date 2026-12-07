@@ -553,7 +553,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     renderCal();
     renderDay();
     renderCalSearch();
-    if(currentAccount&¤tAccount._id&&sb){
+    if(currentAccount&&currentAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{personalTasks:clean}});
         if(r.error) throw r.error;
@@ -582,7 +582,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.doneMap=nextMap;
     store('hw-done-map',JSON.stringify(nextMap));
-    if(persistAccount&¤tAccount){
+    if(persistAccount&&currentAccount){
       currentAccount.doneIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -594,7 +594,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setDoneIdsLocal(list,true);
     renderAll();
-    if(currentAccount&¤tAccount._id&&sb){
+    if(currentAccount&&currentAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{doneIds:list}});
         if(r.error) throw r.error;
@@ -623,7 +623,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     });
     state.skipMap=nextMap;
     store('hw-skip-map',JSON.stringify(nextMap));
-    if(persistAccount&¤tAccount){
+    if(persistAccount&&currentAccount){
       currentAccount.skipIds=clean;
       store('hw-account',JSON.stringify(currentAccount));
     }
@@ -635,7 +635,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     else list.splice(idx,1);
     setSkipIdsLocal(list,true);
     renderAll();
-    if(currentAccount&¤tAccount._id&&sb){
+    if(currentAccount&&currentAccount._id&&sb){
       try{
         var r=await sb.rpc('patch_doc',{p_id:currentAccount._id,p_patch:{skipIds:list}});
         if(r.error) throw r.error;
@@ -1993,7 +1993,7 @@ button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px 
     COLLS.forEach(function(c){state[c]=[]});
     var matchedAcc=null;
     rows.forEach(function(r){
-      if(r.coll==='users'&¤tAccount){
+      if(r.coll==='users'&&currentAccount){
         var uLogin=((r.data&&r.data.login)||'').toLowerCase();
         var cLogin=(currentAccount.login||'').toLowerCase();
         if((currentAccount._id&&r.id===currentAccount._id)||(cLogin&&uLogin===cLogin)){
