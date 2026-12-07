@@ -1,6 +1,6 @@
 // Настройки подключения к базе данных Supabase.
 // Впишите свои значения между кавычками (см. README.md, шаг 3).
 window.APP_CONFIG = {
-  supabaseUrl: 'ВСТАВЬТЕ_АДРЕС_ПРОЕКТА',
-  supabaseKey: 'ВСТАВЬТЕ_ПУБЛИЧНЫЙ_КЛЮЧ'
+  supabaseUrl: https://auzwnxbjvevurldkeczz.supabase.com,
+  supabaseKey: sb_publishable_xKlM4P_yXAuX32rBJlWlFw_D0IaxLWf
 };
