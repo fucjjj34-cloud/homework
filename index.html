@@ -2541,22 +2541,65 @@ $('profileNameForm').addEventListener('submit',async function(ev){
       if(p){$('pushSt').checked=p.st!==false;$('pushAn').checked=p.an!==false;$('pushDl').checked=!!p.dl;$('pushTom').checked=!!p.tom}
     }
   }
-  $('pushBtn').addEventListener('click',async function(){
-    if(busy.push||!db) return;busy.push=true;setSt('pushStatus','Подождите…');
-    try{
-      var reg=await swReady(),sub=await reg.pushManager.getSubscription();
-      if(sub){var row=await mySubRow(sub.endpoint);if(row) await db.collection('pushsubs').doc(row.id).delete();await sub.unsubscribe();state.pushLoaded=null}
-      else{
-        if(await Notification.requestPermission()!=='granted'){setSt('pushStatus','Разрешение не выдано.',true);busy.push=false;renderPush();return}
-        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(cfg.vapidPublicKey)});
-        var j=sub.toJSON();
-        await db.collection('pushsubs').add({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,userId:(currentAccount&&currentAccount._id)||'',prefs:pushPrefs(),createdAt:Date.now()});
-        state.pushLoaded=sub.endpoint;
+ function b64u(base64String) {
+  var clean = String(base64String || '').trim();
+  var padding = '='.repeat((4 - (clean.length % 4)) % 4);
+  var base64 = (clean + padding).replace(/-/g, '+').replace(/_/g, '/');
+  var rawData = atob(base64);
+  var outputArray = new Uint8Array(rawData.length);
+  for (var i = 0; i < rawData.length; i++) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+$('pushBtn').addEventListener('click', async function () {
+  if (busy.push || !db) return;
+  busy.push = true;
+  setSt('pushStatus', 'Подождите…');
+  try {
+    var reg = await swReady(), sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      var row = await mySubRow(sub.endpoint);
+      if (row) await db.collection('pushsubs').doc(row.id).delete();
+      await sub.unsubscribe();
+      state.pushLoaded = null;
+    } else {
+      if (await Notification.requestPermission() !== 'granted') {
+        setSt('pushStatus', 'Разрешение не выдано.', true);
+        busy.push = false;
+        renderPush();
+        return;
       }
-      setSt('pushStatus','');
-    }catch(e){setSt('pushStatus',errText(e),true)}
-    busy.push=false;renderPush();
-  });
+      var rawKey = (typeof cfg !== 'undefined' && cfg && cfg.vapidPublicKey) ||
+        (window.APP_CONFIG && window.APP_CONFIG.vapidPublicKey) ||
+        'BNNeQKADYuqvS9oYCBQes5GTNwuQZJ23brvHwq1ly0YvBWmVZkW_dnxc2UDQ5w96OcL6W4CD8WVLKqb6IAv6uXg';
+      var appServerKey = b64u(rawKey);
+      if (appServerKey.length !== 65 || appServerKey[0] !== 4) {
+        throw new Error('Некорректный формат VAPID-ключа в браузере');
+      }
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: appServerKey
+      });
+      var j = sub.toJSON();
+      await db.collection('pushsubs').add({
+        endpoint: j.endpoint,
+        p256dh: j.keys.p256dh,
+        auth: j.keys.auth,
+        userId: (currentAccount && currentAccount._id) || '',
+        prefs: pushPrefs(),
+        createdAt: Date.now()
+      });
+      state.pushLoaded = sub.endpoint;
+    }
+    setSt('pushStatus', '');
+  } catch (e) {
+    setSt('pushStatus', errText(e), true);
+  }
+  busy.push = false;
+  renderPush();
+});
   ['pushDl','pushTom','pushSt','pushAn'].forEach(function(id){$(id).addEventListener('change',async function(){
     try{var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(!sub||!sb) return;var row=await mySubRow(sub.endpoint);if(row) await db.collection('pushsubs').doc(row.id).update({prefs:pushPrefs()})}catch(e){}
   })});
