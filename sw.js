@@ -1,7 +1,7 @@
 importScripts('sw-push.js');
 // Простой service worker: сайт открывается как приложение, а если интернета нет,
 // показывается последняя загруженная версия страницы. Данные группы всегда берутся из сети.
-var CACHE = 'homework-shell-v1';
+var CACHE = 'homework-shell-v2';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
