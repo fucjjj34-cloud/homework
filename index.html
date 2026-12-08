@@ -645,7 +645,16 @@ details.card[open]>summary{margin-bottom:12px}
         <h2>Моя статистика</h2>
         <div class="statgrid" id="profStats"></div>
       </section>
-          <section class="card"><h2>Аватар</h2><div class="tks" id="avatarPick"></div></section>
+          <section class="card" id="pushCard">
+        <h2>Уведомления</h2>
+        <p class="hint" id="pushHint"></p>
+        <label class="check"><input type="checkbox" id="pushSt" checked> Отмены и замены пар</label>
+        <label class="check"><input type="checkbox" id="pushAn" checked> Объявления старосты</label>
+        <label class="check"><input type="checkbox" id="pushDl"> Дедлайны ДЗ (за сутки и за 3 часа)</label>
+        <label class="check"><input type="checkbox" id="pushTom"> Пары на завтра (вечером, в 20:00)</label>
+        <div class="head"><button type="button" class="primary small" id="pushBtn" hidden>Включить уведомления</button><span class="status" id="pushStatus" role="status"></span></div>
+      </section>
+      <section class="card"><h2>Аватар</h2><div class="tks" id="avatarPick"></div></section>
       <section class="card"><h2>Достижения</h2><div class="chips" id="badgeList"></div></section>
       <section class="card">
         <div class="head"><h2>Тема оформления</h2>
@@ -1053,6 +1062,19 @@ details.card[open]>summary{margin-bottom:12px}
       state.personalTasks=loadPersonalTasksFor(null);
       guestEl.hidden=false;userEl.hidden=true;logoutEl.hidden=true;openEl.textContent='Войти / Регистрация';
     }
+    (async function syncPushUser(){
+      try{
+        if(!sb||!('serviceWorker' in navigator)||!('PushManager' in window)) return;
+        var reg=await navigator.serviceWorker.getRegistration();
+        var sub=reg&&await reg.pushManager.getSubscription();
+        if(!sub) return;
+        var row=await mySubRow(sub.endpoint);
+        var nextUid=(currentAccount&&currentAccount._id)||'';
+        if(row&&(row.data.userId||'')!==nextUid){
+          await db.collection('pushsubs').doc(row.id).update({userId:nextUid});
+        }
+      }catch(e){}
+    })();
     renderAll();
   }
 
@@ -2498,7 +2520,46 @@ $('profileNameForm').addEventListener('submit',async function(ev){
     var t0=new Date();t0.setHours(0,0,0,0);var best=null;
     (state.birthdays||[]).forEach(function(x){var p=x.birthdayMd.split('-'),d=new Date(t0.getFullYear(),+p[0]-1,+p[1]);if(d<t0) d=new Date(t0.getFullYear()+1,+p[0]-1,+p[1]);var n=Math.round((d-t0)/86400000);if(!best||n<best.n) best={n:n,name:x.name}});
     $('profNextBday').textContent=best?'Ближайший день рождения: '+best.name+' — '+(best.n===0?'сегодня':best.n===1?'завтра':'через '+best.n+' дн.'):'';
+    renderPush();
   }
+
+  function b64u(x){var b=(x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+  function pushPrefs(){return {st:$('pushSt').checked,an:$('pushAn').checked,dl:$('pushDl').checked,tom:$('pushTom').checked}}
+  async function mySubRow(ep){var r=await sb.from('docs').select('id,data').eq('coll','pushsubs').eq('data->>endpoint',ep).limit(1);return (r.data&&r.data[0])||null}
+  function swReady(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,rej){setTimeout(function(){rej({message:'Не найден sw.js: добавьте его на сайт (см. инструкцию).'})},4000)})])}
+  async function renderPush(){
+    var h=$('pushHint'),b=$('pushBtn');if(!h) return;
+    if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){h.textContent='Этот браузер не поддерживает уведомления. На iPhone добавьте сайт на экран «Домой» (Поделиться → На экран «Домой») и откройте его оттуда.';b.hidden=true;return}
+    if(!cfg.vapidPublicKey){h.textContent='Уведомления ещё не настроены: впишите vapidPublicKey в config.js.';b.hidden=true;return}
+    if(Notification.permission==='denied'){h.textContent='Уведомления заблокированы в настройках браузера для этого сайта.';b.hidden=true;return}
+    var reg=await navigator.serviceWorker.getRegistration(),sub=reg?await reg.pushManager.getSubscription():null;
+    b.hidden=false;h.textContent=sub?'Уведомления включены на этом устройстве. Выберите ниже, о чём присылать оповещения:':'По умолчанию приходят уведомления об изменениях в расписании и объявлениях старосты.';
+    b.textContent=sub?'Выключить':'Включить уведомления';b.className=sub?'ghost':'primary small';
+    if(sub&&sb&&state.pushLoaded!==sub.endpoint){
+      state.pushLoaded=sub.endpoint;
+      var row=await mySubRow(sub.endpoint),p=row&&row.data.prefs;
+      if(p){$('pushSt').checked=p.st!==false;$('pushAn').checked=p.an!==false;$('pushDl').checked=!!p.dl;$('pushTom').checked=!!p.tom}
+    }
+  }
+  $('pushBtn').addEventListener('click',async function(){
+    if(busy.push||!db) return;busy.push=true;setSt('pushStatus','Подождите…');
+    try{
+      var reg=await swReady(),sub=await reg.pushManager.getSubscription();
+      if(sub){var row=await mySubRow(sub.endpoint);if(row) await db.collection('pushsubs').doc(row.id).delete();await sub.unsubscribe();state.pushLoaded=null}
+      else{
+        if(await Notification.requestPermission()!=='granted'){setSt('pushStatus','Разрешение не выдано.',true);busy.push=false;renderPush();return}
+        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(cfg.vapidPublicKey)});
+        var j=sub.toJSON();
+        await db.collection('pushsubs').add({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,userId:(currentAccount&&currentAccount._id)||'',prefs:pushPrefs(),createdAt:Date.now()});
+        state.pushLoaded=sub.endpoint;
+      }
+      setSt('pushStatus','');
+    }catch(e){setSt('pushStatus',errText(e),true)}
+    busy.push=false;renderPush();
+  });
+  ['pushDl','pushTom','pushSt','pushAn'].forEach(function(id){$(id).addEventListener('change',async function(){
+    try{var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(!sub||!sb) return;var row=await mySubRow(sub.endpoint);if(row) await db.collection('pushsubs').doc(row.id).update({prefs:pushPrefs()})}catch(e){}
+  })});
 
   function subjKey(n){return String(n||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim()}
   function subjBase(n){return subjKey(n).replace(/^лекци[яи]\s+/,'')}
@@ -2887,7 +2948,7 @@ $('profileNameForm').addEventListener('submit',async function(ev){
   async function refresh(){
     var rows=[],from=0;
     for(;;){
-      var r=await sb.from('docs').select('id,coll,data').order('created_at',{ascending:true}).order('id').range(from,from+999);
+      var r=await sb.from('docs').select('id,coll,data').neq('coll','pushsubs').order('created_at',{ascending:true}).order('id').range(from,from+999);
       if(r.error) throw r.error;
       rows=rows.concat(r.data);
       if(r.data.length<1000) break;
