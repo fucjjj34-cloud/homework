@@ -1507,6 +1507,40 @@ html[data-theme="dark"] .home-important-text{color:#d2dbe4}
 /* Do not repeat Ψ after the site title: the mark is already shown at its left. */
 .layout>header h1::after,.original-page-header h1::after{content:none!important;display:none!important}
 
+  @media (min-width: 880px) {
+  html[data-skin="original"] .layout {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+    gap: 16px 20px;
+  }
+  html[data-skin="original"] .layout > .original-page-header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  html[data-skin="original"] .layout > .original-auth-slot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  html[data-skin="original"] .layout > #banner {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  html[data-skin="original"] .layout > .sidenav {
+    grid-column: 1;
+    grid-row: 4;
+    position: sticky;
+    top: 20px;
+  }
+  html[data-skin="original"] .layout > .wrap {
+    grid-column: 2;
+    grid-row: 4;
+    min-width: 0;
+    width: 100%;
+  }
+}
+  
 </style>
 </head>
 <body>
