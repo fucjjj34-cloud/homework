@@ -4908,6 +4908,106 @@ $('pushBtn').addEventListener('click', async function () {
     box.appendChild(btn);
   };
 })();
+    (function(){
+  var stForm=$('stForm'), stSelect=$('stSelect'), stNote=$('stNote');
+  if(!stForm||!stSelect||!stNote) return;
+
+  var repWrap=el('label','full');
+  repWrap.id='stRepWrap';
+  repWrap.textContent='Замена на предмет (необязательно)';
+  var repSel=el('select');
+  repSel.id='stRepSubject';
+  stNote.parentNode.insertBefore(repWrap,stNote);
+  repWrap.appendChild(repSel);
+
+  function fillRepSubjects(l){
+    repSel.textContent='';
+    var empty=el('option',null,'Не менять предмет (только текст замены)');
+    empty.value='';
+    repSel.appendChild(empty);
+    activeSubjects().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ru')}).forEach(function(s){
+      var o=el('option',null,s.name);
+      o.value=s._id;
+      repSel.appendChild(o);
+    });
+    repSel.value=l.replacementSubjectId||'';
+    repWrap.hidden=(stSelect.value!=='changed');
+  }
+
+  stSelect.addEventListener('change',function(){
+    repWrap.hidden=(stSelect.value!=='changed');
+  });
+
+  var stBtn=$('stLessonBtn');
+  if(stBtn){
+    stBtn.addEventListener('click',function(){
+      var l=lessonById(state.open);
+      if(l) fillRepSubjects(l);
+    });
+  }
+
+  function effSubj(l){
+    if(l&&l.status==='changed'&&l.replacementSubjectId){
+      var rs=subj(l.replacementSubjectId);
+      if(rs) return rs;
+    }
+    return l?subj(l.subjectId):null;
+  }
+
+  var origSName=sName;
+  sName=function(l){
+    var rs=effSubj(l);
+    if(rs) return rs.name;
+    if(l&&l.status==='changed'&&l.replacementSubjectName) return l.replacementSubjectName;
+    return origSName(l);
+  };
+
+  var origScOf=scOf;
+  scOf=function(l){
+    var rs=effSubj(l);
+    if(rs) return 'sc'+((Number(rs.color)||0)%6);
+    if(l&&l.status==='changed'&&typeof l.replacementSubjectColor==='number') return 'sc'+(l.replacementSubjectColor%6);
+    return origScOf(l);
+  };
+
+  var origSkipsForSubject=skipsForSubject;
+  skipsForSubject=function(subjectId){
+    return state.lessons.filter(function(l){
+      if(kindOf(l)!=='lesson'||!isSkipped(l._id)) return false;
+      var activeId=(l.status==='changed'&&l.replacementSubjectId)?l.replacementSubjectId:l.subjectId;
+      return activeId===subjectId;
+    }).length;
+  };
+
+  stForm.addEventListener('submit',async function(ev){
+    if(!db||!state.open) return;
+    var v=stSelect.value;
+    var rs=(v==='changed'&&repSel.value)?subj(repSel.value):null;
+    try{
+      await db.collection('lessons').doc(state.open).update({
+        replacementSubjectId:rs?rs._id:'',
+        replacementSubjectName:rs?rs.name:'',
+        replacementSubjectColor:rs?(Number(rs.color)||0):null
+      });
+      var l=lessonById(state.open);
+      if(l){
+        l.replacementSubjectId=rs?rs._id:'';
+        l.replacementSubjectName=rs?rs.name:'';
+        l.replacementSubjectColor=rs?(Number(rs.color)||0):null;
+      }
+      renderAll();
+    }catch(e){}
+  },true);
+
+  var toLecBtn=$('toLectures');
+  if(toLecBtn){
+    toLecBtn.addEventListener('click',function(){
+      var l=lessonById(state.open);
+      var rs=l&&effSubj(l);
+      if(rs){state.subj=rs._id;showView('sub');}
+    },true);
+  }
+})();
   })();
 })();
 </script>
