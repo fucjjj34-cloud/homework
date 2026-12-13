@@ -1540,6 +1540,38 @@ html[data-theme="dark"] .home-important-text{color:#d2dbe4}
     width: 100%;
   }
 }
+  @media (max-width: 879px) {
+  html[data-skin="original"] .sidenav {
+    position: fixed !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 60;
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    border-width: 1px 0 0;
+    background: var(--surface);
+  }
+  html[data-skin="original"] .sidenav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 46px;
+    padding: 5px 2px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+  html[data-skin="original"] body {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
   
 </style>
 </head>
@@ -4821,6 +4853,61 @@ $('pushBtn').addEventListener('click', async function () {
       sb.channel('docs-changes').on('postgres_changes',{event:'*',schema:'public',table:'docs'},function(){scheduleRefresh()}).subscribe();
     }catch(e){}
     setInterval(function(){refresh().catch(function(){})},30000);
+    
+  (function(){
+  function ownKeys(){
+    var set={};
+    var dev=store('hw-device');
+    if(dev) set[dev]=true;
+    if(state.me) set[state.me]=true;
+    if(currentAccount){
+      if(currentAccount.login) set[currentAccount.login]=true;
+      if(currentAccount.id) set[currentAccount.id]=true;
+      if(currentAccount._id) set[currentAccount._id]=true;
+    }
+    return set;
+  }
+  var origCanDel=canDel;
+  canDel=function(d){
+    if(origCanDel(d)) return true;
+    var keys=ownKeys();
+    return Boolean(d&&d.createdBy&&keys[d.createdBy]);
+  };
+
+  var origCloseAuth=$('closeAuthBtn');
+  if(origCloseAuth){
+    origCloseAuth.addEventListener('click',function(){
+      ['ntStatus','ptStatus','lsStatus','hwStatus','solStatus','cmStatus','pollStatus','subStatus','lecStatus','matStatus'].forEach(function(id){
+        if($(id)) setSt(id,'');
+      });
+    });
+  }
+
+  var origRenderDay=renderDay;
+  renderDay=function(){
+    origRenderDay();
+    var box=$('dayList');
+    if(!box||!state.ready||!state.lessons.length) return;
+    var hasRows=Boolean(box.querySelector('.lesson'));
+    if(hasRows) return;
+    var nextLesson=state.lessons
+      .filter(function(l){return !isLessonArchived(l)&&l.date>=state.sel})
+      .sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''))})[0];
+    if(!nextLesson) return;
+    var btn=el('button','ghost small','К ближайшему занятию ('+shortDay(nextLesson.date)+')');
+    btn.type='button';
+    btn.style.alignSelf='center';
+    btn.style.marginTop='8px';
+    btn.addEventListener('click',function(){
+      state.sel=nextLesson.date;
+      var d=parseYmd(nextLesson.date);
+      state.month=new Date(d.getFullYear(),d.getMonth(),1);
+      renderCal();
+      renderDay();
+    });
+    box.appendChild(btn);
+  };
+})();
   })();
 })();
 </script>
